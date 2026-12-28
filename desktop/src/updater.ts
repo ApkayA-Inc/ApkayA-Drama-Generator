@@ -37,8 +37,7 @@ function getRawFs(): typeof fs {
 const FEED_URLS = process.env.HUOBAO_UPDATE_FEED
   ? [process.env.HUOBAO_UPDATE_FEED]
   : [
-    'https://installer.firemux.site/huobao-drama/latest.json',
-    'https://github.com/chatfire-AI/huobao-drama/releases/latest/download/latest.json',
+    'https://github.com/ApkayA-Inc/ApkayA-Drama-Generator/releases/latest/download/latest.json',
   ]
 
 export interface UpdateState {
@@ -91,7 +90,7 @@ function platformKey(): string {
 
 /** 已安装 app 的 .app 路径（仅 macOS、打包态有效） */
 function installedAppBundle(): string {
-  // process.execPath = .../HuobaoDrama.app/Contents/MacOS/HuobaoDrama
+  // process.execPath = .../ApkayADramaGenerator.app/Contents/MacOS/ApkayADramaGenerator
   return path.resolve(path.dirname(process.execPath), '..', '..')
 }
 
@@ -196,10 +195,10 @@ async function doDownload(): Promise<UpdateState> {
 function describeApplyError(err: unknown): string {
   const e = err as NodeJS.ErrnoException
   if (e?.code === 'EPERM' || e?.code === 'EACCES') {
-    return `Insufficient permission (${e.code}): allow HuobaoDrama under System Settings > Privacy & Security > App Management and retry, or install the latest dmg over it (your data is kept)`
+    return `Insufficient permission (${e.code}): allow ApkayADramaGenerator under System Settings > Privacy & Security > App Management and retry, or install the latest dmg over it (your data is kept)`
   }
   if (e?.code === 'EROFS') {
-    return 'The app is running from a read-only location (possibly the dmg). Drag HuobaoDrama into Applications before updating'
+    return 'The app is running from a read-only location (possibly the dmg). Drag ApkayADramaGenerator into Applications before updating'
   }
   return e?.message || String(err)
 }
@@ -221,8 +220,8 @@ async function doApply(): Promise<void> {
         // ditto 是 macOS 原生 .app 解压工具，能完整保留 Frameworks 符号链接与扩展属性
         execFile('ditto', ['-x', '-k', downloaded, tmpExtract], err => (err ? reject(err) : resolve()))
       })
-      const newApp = path.join(tmpExtract, 'HuobaoDrama.app')
-      if (!rawFs.existsSync(newApp)) throw new Error('Invalid update package (HuobaoDrama.app not found)')
+      const newApp = path.join(tmpExtract, 'ApkayADramaGenerator.app')
+      if (!rawFs.existsSync(newApp)) throw new Error('Invalid update package (ApkayADramaGenerator.app not found)')
 
       const oldBundle = `${bundle}.old`
       rawFs.rmSync(oldBundle, { recursive: true, force: true })

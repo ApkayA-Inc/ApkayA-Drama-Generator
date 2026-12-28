@@ -5,10 +5,10 @@
       <div class="topbar-left">
         <button class="brand" @click="navigateTo('/')">
           <div class="brand-mark">
-            <img v-if="showBrandImage" :src="brandLogo" alt="Huobao Drama" class="brand-logo" @error="showBrandImage = false" />
-            <span v-else class="brand-fallback">H</span>
+            <img v-if="showBrandImage" :src="brandLogo" alt="ApkayA Drama Generator" class="brand-logo" @error="showBrandImage = false" />
+            <span v-else class="brand-fallback">A</span>
           </div>
-          <span class="brand-name">Huobao Drama</span>
+          <span class="brand-name">ApkayA Drama Generator</span>
         </button>
       </div>
 
@@ -37,7 +37,7 @@
         <LocaleSwitcher />
         <a
           class="github-link"
-          href="https://github.com/chatfire-AI/huobao-drama"
+          href="https://github.com/ApkayA-Inc/ApkayA-Drama-Generator"
           target="_blank"
           rel="noopener"
           aria-label="GitHub"
