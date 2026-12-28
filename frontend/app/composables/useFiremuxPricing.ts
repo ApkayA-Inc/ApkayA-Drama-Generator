@@ -165,9 +165,9 @@ export function formatFiremuxUnitBadge(model?: string | null): string {
     const cfg = spec.pricing_config || {}
     if (cfg.billingMode === 'matrix_unit' && cfg.prices) {
       const unit = lookupCI(cfg.prices, String(cfg.defaults?.quality || 'medium')) ?? spec.price ?? 0
-      return `${formatUsd(unit * discount)}/张`
+      return `${formatUsd(unit * discount)}/image`
     }
-    if (spec.price) return `${formatUsd(spec.price * discount)}/张`
+    if (spec.price) return `${formatUsd(spec.price * discount)}/image`
     return ''
   }
   if (spec.service_type === 'video') {
@@ -212,7 +212,7 @@ export function estimateFiremuxImageCost(
     usd,
     cny,
     label: formatCostPair(usd, cny, rate),
-    breakdown: `${count} 张 × ${formatUsd(unit * discount)}/张`,
+    breakdown: `${count} images × ${formatUsd(unit * discount)}/image`,
   }
 }
 

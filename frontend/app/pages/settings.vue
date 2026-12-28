@@ -115,7 +115,7 @@
               </a>
             </div>
             <div class="huobao-quick-row">
-              <input v-model="huobaoApiKey" class="input" type="password" :placeholder="existingFiremuxDonor ? '留空将沿用现有 Firemux Key 同步模型，或输入新 Key 替换' : 'Huobao API Key'" />
+              <input v-model="huobaoApiKey" class="input" type="password" :placeholder="existingFiremuxDonor ? 'Leave blank to reuse the current Firemux key, or enter a new one' : 'Huobao API Key'" />
               <div class="lang-picker">
                 <button
                   type="button"
@@ -597,7 +597,7 @@
           </label>
           <label class="field">
             <span class="field-label">API Key</span>
-            <input v-model="cfgForm.api_key" class="input" type="password" :placeholder="cfgForm.api_key_masked ? `${cfgForm.api_key_masked} (留空保持原密钥)` : 'sk-...'" />
+            <input v-model="cfgForm.api_key" class="input" type="password" :placeholder="cfgForm.api_key_masked ? `${cfgForm.api_key_masked} (leave blank to keep)` : 'sk-...'" />
           </label>
           <label class="field"><span class="field-label">Base URL</span><input v-model="cfgForm.base_url" class="input" placeholder="https://..." /></label>
           <div class="field">
@@ -856,56 +856,56 @@ const serviceMeta = computed(() => ({
 const providerPresets = {
   text: {
     openai: {
-      label: 'OpenAI 官方',
+      label: 'OpenAI Official',
       baseUrl: 'https://api.openai.com',
       models: ['deepseek-flash', 'gpt-6.3-astra', 'gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-sol', 'gpt-6-luna', 'gpt-5.6-terra', 'deepseek-v4-pro', 'deepseek-v4-flash'],
     },
     gemini: {
-      label: 'Gemini 官方',
+      label: 'Gemini Official',
       baseUrl: 'https://generativelanguage.googleapis.com',
       models: ['gemini-4-hydrogen', 'gemini-4-carbon', 'gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-pro-preview', 'gemini-3-flash-preview'],
     },
     anthropic: {
-      label: 'Claude 官方',
+      label: 'Claude Official',
       baseUrl: 'https://api.anthropic.com',
       models: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-opus-5', 'claude-sonnet-5', 'claude-fable-5-1'],
     },
   },
   image: {
     openai: {
-      label: 'OpenAI 官方',
+      label: 'OpenAI Official',
       baseUrl: 'https://api.openai.com',
       models: ['gpt-image-2.5-flare', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst', 'gpt-image-2'],
     },
     gemini: {
-      label: 'Gemini 官方',
+      label: 'Gemini Official',
       baseUrl: 'https://generativelanguage.googleapis.com',
       models: ['gemini-nano-banana-2.1', 'gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'],
     },
     volcengine: {
-      label: 'Seedream 官方',
+      label: 'Seedream Official',
       baseUrl: 'https://ark.cn-beijing.volces.com',
       models: ['doubao-seedream-5-5-261028', 'doubao-seedream-5-0-pro-260628', 'doubao-seedream-5-0-flash-260915', 'doubao-seedream-5-0-260128'],
     },
   },
   video: {
     minimax: {
-      label: 'MiniMax H3 官方',
+      label: 'MiniMax H3 Official',
       baseUrl: 'https://api.minimaxi.com',
       models: ['MiniMax-H3-Fire', 'MiniMax-H3', 'MiniMax-H3-Max'],
     },
     volcengine: {
-      label: 'Seedance 2.5 / 2.0 官方',
+      label: 'Seedance 2.5 / 2.0 Official',
       baseUrl: 'https://ark.cn-beijing.volces.com',
       models: ['doubao-seedance-2-5-flash-261115', 'doubao-seedance-2-5-260628', 'doubao-seedance-2-0-mini-260615', 'doubao-seedance-2-0-fast-260128', 'doubao-seedance-2-0-260128'],
     },
     aliyun: {
-      label: '阿里云百炼 Wan 3.0 / HappyWan',
+      label: 'Alibaba Bailian Wan 3.0 / HappyWan',
       baseUrl: 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com',
       models: ['wan3.0-video', 'wan3.0-video-prime', 'happywan', 'happywan-prime'],
     },
     sandai: {
-      label: 'Sand.ai MAGI-2 官方',
+      label: 'Sand.ai MAGI-2 Official',
       baseUrl: 'https://api.firemux.cn/sandai',
       models: ['magi-2'],
     },
@@ -914,16 +914,16 @@ const providerPresets = {
 const huobaoQuickConfigs = computed(() => {
   const base = huobaoSiteUrl.value
   return [
-    { service_type: 'text', provider: 'openai', name: '火宝文本服务 · OpenAI', base_url: base, model: ['deepseek-flash', 'gpt-6.3-astra', 'gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-sol', 'gpt-6-luna', 'gpt-5.6-terra', 'deepseek-v4-pro', 'deepseek-v4-flash', 'kimi-k3.1-pro'], priority: 103 },
-    { service_type: 'text', provider: 'gemini', name: '火宝文本服务 · Gemini', base_url: base, model: ['gemini-4-hydrogen', 'gemini-4-carbon', 'gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-pro-preview', 'gemini-3-flash-preview'], priority: 102 },
-    { service_type: 'text', provider: 'anthropic', name: '火宝文本服务 · Claude', base_url: base, model: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-opus-5', 'claude-sonnet-5', 'claude-fable-5-1'], priority: 101 },
-    { service_type: 'image', provider: 'openai', name: '火宝图片服务 · OpenAI', base_url: base, model: ['gpt-image-2.5-flare', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst', 'gpt-image-2'], priority: 100 },
-    { service_type: 'image', provider: 'gemini', name: '火宝图片服务 · Gemini', base_url: base, model: ['gemini-nano-banana-2.1', 'gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'], priority: 99 },
-    { service_type: 'image', provider: 'volcengine', name: '火宝图片服务 · Seedream', base_url: `${base}/volcengine`, model: ['doubao-seedream-5-5-261028', 'doubao-seedream-5-0-pro-260628', 'doubao-seedream-5-0-flash-260915', 'doubao-seedream-5-0-260128'], priority: 98 },
-    { service_type: 'video', provider: 'minimax', name: '火宝视频服务 · MiniMax', base_url: `${base}/minimax`, model: ['MiniMax-H3-Fire', 'MiniMax-H3', 'MiniMax-H3-Max'], priority: 99 },
-    { service_type: 'video', provider: 'volcengine', name: '火宝视频服务 · Seedance', base_url: `${base}/volcengine`, model: ['doubao-seedance-2-5-flash-261115', 'doubao-seedance-2-5-260628', 'doubao-seedance-2-0-mini-260615', 'doubao-seedance-2-0-fast-260128', 'doubao-seedance-2-0-260128'], priority: 98 },
-    { service_type: 'video', provider: 'aliyun', name: '火宝视频服务 · Wan 3.0 / HappyWan', base_url: `${base}/qwen`, model: ['wan3.0-video', 'wan3.0-video-prime', 'happywan', 'happywan-prime'], priority: 97 },
-    { service_type: 'video', provider: 'sandai', name: '火宝视频服务 · MAGI-2', base_url: `${base}/sandai`, model: ['magi-2'], priority: 96 },
+    { service_type: 'text', provider: 'openai', name: 'Huobao Text · OpenAI', base_url: base, model: ['deepseek-flash', 'gpt-6.3-astra', 'gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-sol', 'gpt-6-luna', 'gpt-5.6-terra', 'deepseek-v4-pro', 'deepseek-v4-flash', 'kimi-k3.1-pro'], priority: 103 },
+    { service_type: 'text', provider: 'gemini', name: 'Huobao Text · Gemini', base_url: base, model: ['gemini-4-hydrogen', 'gemini-4-carbon', 'gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-pro-preview', 'gemini-3-flash-preview'], priority: 102 },
+    { service_type: 'text', provider: 'anthropic', name: 'Huobao Text · Claude', base_url: base, model: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-opus-5', 'claude-sonnet-5', 'claude-fable-5-1'], priority: 101 },
+    { service_type: 'image', provider: 'openai', name: 'Huobao Image · OpenAI', base_url: base, model: ['gpt-image-2.5-flare', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst', 'gpt-image-2'], priority: 100 },
+    { service_type: 'image', provider: 'gemini', name: 'Huobao Image · Gemini', base_url: base, model: ['gemini-nano-banana-2.1', 'gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'], priority: 99 },
+    { service_type: 'image', provider: 'volcengine', name: 'Huobao Image · Seedream', base_url: `${base}/volcengine`, model: ['doubao-seedream-5-5-261028', 'doubao-seedream-5-0-pro-260628', 'doubao-seedream-5-0-flash-260915', 'doubao-seedream-5-0-260128'], priority: 98 },
+    { service_type: 'video', provider: 'minimax', name: 'Huobao Video · MiniMax', base_url: `${base}/minimax`, model: ['MiniMax-H3-Fire', 'MiniMax-H3', 'MiniMax-H3-Max'], priority: 99 },
+    { service_type: 'video', provider: 'volcengine', name: 'Huobao Video · Seedance', base_url: `${base}/volcengine`, model: ['doubao-seedance-2-5-flash-261115', 'doubao-seedance-2-5-260628', 'doubao-seedance-2-0-mini-260615', 'doubao-seedance-2-0-fast-260128', 'doubao-seedance-2-0-260128'], priority: 98 },
+    { service_type: 'video', provider: 'aliyun', name: 'Huobao Video · Wan 3.0 / HappyWan', base_url: `${base}/qwen`, model: ['wan3.0-video', 'wan3.0-video-prime', 'happywan', 'happywan-prime'], priority: 97 },
+    { service_type: 'video', provider: 'sandai', name: 'Huobao Video · MAGI-2', base_url: `${base}/sandai`, model: ['magi-2'], priority: 96 },
   ]
 })
 const existingFiremuxDonor = computed(() =>

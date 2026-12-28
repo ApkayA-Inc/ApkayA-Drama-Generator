@@ -60,7 +60,7 @@
               @click="fillSampleStory"
             >
               <WandSparkles :size="12" />
-              填入示例
+              {{ isZh ? '填入示例' : 'Fill example' }}
             </button>
             <button type="button" class="btn btn-sm" :disabled="!localRaw.trim()" @click="$emit('saveRaw')">
               {{ t('common.save') }}
@@ -264,10 +264,10 @@ const manualScriptMode = ref(false)
 const hasFormattedScript = computed(() => Boolean(props.localScript?.trim() || props.scriptContent?.trim()))
 
 function fillSampleStory() {
-  const sample = `暴雨夜的旧城区霓虹闪烁。私家侦探林深站在“白噪音”咖啡馆屋檐下，手里捏着一枚停在十一点零五分的怀表。
-一辆黑色轿车悄然停在积水路边，身穿米色风衣的苏晚撑着黑伞走下车，将一封印有暗金鸢尾花火漆的信封递到林深面前。
-“三年前那场美术馆失火案，监控里最后出现的人根本不是馆长。”苏晚声音很轻，却带着不容置疑的冷静。
-林深垂眸看着信封里露出的半张旧底片，瞳孔微缩——照片背影里的人，正戴着与他手中一模一样的怀表。`
+  const sample = `Neon lights flicker over the old town on a stormy night. Private detective Lin Shen stands under the awning of the White Noise cafe, holding a pocket watch stopped at five past eleven.
+A black sedan pulls up quietly by the flooded curb. Su Wan, in a beige trench coat, steps out under a black umbrella and hands Lin Shen an envelope sealed with dark-gold iris wax.
+"In the gallery fire three years ago, the last person on camera was not the curator." Her voice is soft but calm and certain.
+Lin Shen looks down at half an old negative inside the envelope, and his pupils narrow: the figure in the photo is holding a watch identical to his own.`
   emit('update:localRaw', sample)
 }
 </script>

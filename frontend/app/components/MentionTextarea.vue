@@ -34,7 +34,7 @@
                 <component v-else :is="groupIcon(opt.kind)" :size="12" :stroke-width="2" />
               </span>
               <span class="mention-name">{{ opt.trigger || '@' }}{{ opt.label }}</span>
-              <span v-if="opt.unbound" class="mention-unbound-tag">{{ opt.unboundLabel || '选中即绑' }}</span>
+              <span v-if="opt.unbound" class="mention-unbound-tag">{{ opt.unboundLabel || 'Auto-bind' }}</span>
               <span v-else class="mention-type">{{ opt.group }}</span>
             </button>
           </template>

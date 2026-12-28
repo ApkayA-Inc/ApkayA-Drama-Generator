@@ -192,7 +192,7 @@
               :key="slot.key"
               :class="['ref-picker-selected-pill', 'is-' + slot.kind]"
             >
-              <b class="mono">{{ slot.ready && slot.refOrder ? `图${slot.refOrder}` : '待' }}</b>
+              <b class="mono">{{ slot.ready && slot.refOrder ? `#${slot.refOrder}` : '-' }}</b>
               <span class="truncate">{{ slot.displayName }}</span>
             </span>
             <span v-if="boundSlots.length > 6" class="ref-picker-selected-more mono">+{{ boundSlots.length - 6 }}</span>

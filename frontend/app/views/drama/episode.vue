@@ -771,7 +771,7 @@
                             :class="['prompt-ref-order', 'mono', 'is-' + slot.kind, { 'is-pending': !slot.ready }]"
                             :title="slot.ready ? (locale.startsWith('zh') ? `生成时对应 @图片${slot.refOrder}` : `Ref #${slot.refOrder}`) : t('episode.ref.notReady')"
                           >
-                            {{ slot.ready && slot.refOrder ? `图${slot.refOrder}` : '待图' }}
+                            {{ slot.ready && slot.refOrder ? `#${slot.refOrder}` : '-' }}
                           </span>
 
                           <button
@@ -2500,7 +2500,7 @@ function estimateTargetsCost(targets) {
     usd: totalUsd,
     cny: totalCny,
     label: formatCostPair(totalUsd, totalCny),
-    breakdown: `${matched} 镜合计`,
+    breakdown: `${matched} shots total`,
   }
 }
 const batchVideoEstimate = computed(() => estimateTargetsCost(batchVideoConfirm.value.targets || []))
@@ -3942,7 +3942,7 @@ const batchBindSummaryLabel = computed(() => {
     const idx = sbs.value.findIndex(item => item.id === sb.id)
     return `#${String(idx + 1).padStart(2, '0')}`
   })
-  return nums.length <= 5 ? nums.join('、') : `${nums.slice(0, 4).join('、')} 等`
+  return nums.length <= 5 ? nums.join(', ') : `${nums.slice(0, 4).join(', ')}, etc.`
 })
 const hasBatchBindChanges = computed(() =>
   batchBind.value.sceneMode !== 'keep'
