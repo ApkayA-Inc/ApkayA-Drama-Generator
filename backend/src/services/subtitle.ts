@@ -140,7 +140,7 @@ export function formatAss(
 
   const header = [
     '[Script Info]',
-    `Title: ${options.title || 'Huobao Drama Subtitles'}`,
+    `Title: ${options.title || 'ApkayA Drama Generator Subtitles'}`,
     'ScriptType: v4.00+',
     `PlayResX: ${width}`,
     `PlayResY: ${height}`,

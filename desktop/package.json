@@ -1,9 +1,9 @@
 {
   "name": "huobao-drama-desktop",
-  "productName": "HuobaoDrama",
+  "productName": "ApkayADramaGenerator",
   "version": "5.0.8",
   "private": true,
-  "description": "火宝短剧桌面版（Electron 壳）",
+  "description": "ApkayA Drama Generator桌面版（Electron 壳）",
   "author": "Huobao",
   "main": "dist/main.js",
   "scripts": {

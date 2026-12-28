@@ -278,7 +278,7 @@ export async function runMigration(deps: MigrationDeps, opts: MigrateOptions): P
         deps.markRestartingFalse()
       } catch (recoverErr) {
         console.error('[migrate] Failed to restore backend:', recoverErr)
-        dialog.showErrorBox('Huobao Drama', `Storage migration failed and the backend could not be restored. The app will close.\nOriginal error: ${message}`)
+        dialog.showErrorBox('ApkayA Drama Generator', `Storage migration failed and the backend could not be restored. The app will close.\nOriginal error: ${message}`)
         app.quit()
         return
       }

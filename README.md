@@ -2,7 +2,7 @@
 
 > A modified version of [Huobao Drama](https://github.com/chatfire-AI/huobao-drama) by chatfire-AI, licensed under [CC BY-NC-SA 4.0](LICENSE). Changes: English translation and English defaults. Non-commercial use only.
 
-# 🎬 Huobao Drama - AI Short Drama Generation Platform
+# 🎬 ApkayA Drama Generator - AI Short Drama Generation Platform
 
 <div align="center">
 
@@ -11,7 +11,7 @@
 [![Node Version](https://img.shields.io/badge/Node.js-20+-339933?style=flat&logo=node.js)](https://nodejs.org)
 [![Vue Version](https://img.shields.io/badge/Vue-3.x-4FC08D?style=flat&logo=vue.js)](https://vuejs.org)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-[![Download](https://img.shields.io/github/v/release/chatfire-AI/huobao-drama?style=flat&logo=github&label=Download)](https://github.com/chatfire-AI/huobao-drama/releases/latest)
+[![Download](https://img.shields.io/github/v/release/ApkayA-Inc/ApkayA-Drama-Generator?style=flat&logo=github&label=Download)](https://github.com/ApkayA-Inc/ApkayA-Drama-Generator/releases/latest)
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
@@ -35,7 +35,7 @@
 
 ## 📖 Overview
 
-Huobao Drama is an AI-powered short-drama production platform that automates the entire pipeline: script generation, character design, storyboard breakdown, and video compositing.
+ApkayA Drama Generator is an AI-powered short-drama production platform that automates the entire pipeline: script generation, character design, storyboard breakdown, and video compositing.
 
 ### 🎯 Core Value
 
@@ -140,7 +140,7 @@ No config files — everything is set via environment variables (all have defaul
 
 ```bash
 # Clone the repository
-git clone https://github.com/chatfire-AI/huobao-drama.git
+git clone https://github.com/ApkayA-Inc/ApkayA-Drama-Generator.git
 cd huobao-drama
 
 # Install backend dependencies
@@ -190,7 +190,7 @@ Visit: `http://localhost:5679`
 
 ### 🗄️ Database
 
-Bundled SQLite (`better-sqlite3` + WAL mode). Tables are created automatically on first launch (idempotent DDL replay + seed data). Default file: `data/huobao.sqlite3`, overridable via `SQLITE_PATH`. The desktop app stores data in the user-data directory (`~/Library/Application Support/HuobaoDrama/data/`).
+Bundled SQLite (`better-sqlite3` + WAL mode). Tables are created automatically on first launch (idempotent DDL replay + seed data). Default file: `data/huobao.sqlite3`, overridable via `SQLITE_PATH`. The desktop app stores data in the user-data directory (`~/Library/Application Support/ApkayADramaGenerator/data/`).
 
 Migrating data from a legacy MySQL deployment:
 
@@ -221,7 +221,7 @@ Once configured, the banner disappears and you can start producing episodes.
 
 <p align="center">
   <a href="https://installer.firemux.site/huobao-drama/tutorial/huobao-drama-tutorial.mp4" target="_blank" rel="noopener">
-    <img src="docs/images/tutorial-video-cover.jpg" alt="Huobao Drama Full Video Tutorial" width="800">
+    <img src="docs/images/tutorial-video-cover.jpg" alt="ApkayA Drama Generator Full Video Tutorial" width="800">
   </a>
 </p>
 
@@ -322,23 +322,23 @@ The episode list shows the production status of every episode — click "Enter S
 
 ### 🖥️ Desktop App (recommended)
 
-**⬇️ Prebuilt installers: [GitHub Releases](https://github.com/chatfire-AI/huobao-drama/releases/latest) · [macOS Apple Silicon](https://installer.firemux.site/huobao-drama/v4.0.11/HuobaoDrama-4.0.11-arm64.dmg) · [macOS Intel](https://installer.firemux.site/huobao-drama/v4.0.11/HuobaoDrama-4.0.11.dmg) · [Windows x64](https://installer.firemux.site/huobao-drama/v4.0.11/HuobaoDrama.Setup.4.0.11.exe)**
+**⬇️ Prebuilt installers: [GitHub Releases](https://github.com/ApkayA-Inc/ApkayA-Drama-Generator/releases/latest) · [macOS Apple Silicon](https://installer.firemux.site/huobao-drama/v4.0.11/ApkayADramaGenerator-4.0.11-arm64.dmg) · [macOS Intel](https://installer.firemux.site/huobao-drama/v4.0.11/ApkayADramaGenerator-4.0.11.dmg) · [Windows x64](https://installer.firemux.site/huobao-drama/v4.0.11/ApkayADramaGenerator.Setup.4.0.11.exe)**
 
 | Platform | File to download |
 |---|---|
-| macOS (Apple Silicon, M-series) | `HuobaoDrama-4.0.11-arm64.dmg` |
-| macOS (Intel) | `HuobaoDrama-4.0.11.dmg` |
-| Windows | `HuobaoDrama.Setup.4.0.11.exe` |
+| macOS (Apple Silicon, M-series) | `ApkayADramaGenerator-4.0.11-arm64.dmg` |
+| macOS (Intel) | `ApkayADramaGenerator-4.0.11.dmg` |
+| Windows | `ApkayADramaGenerator.Setup.4.0.11.exe` |
 
 > China users: use the COS mirror above (GitHub is slow/unreachable in mainland China). The in-app updater also checks the COS mirror first, then falls back to GitHub.
 
 **Command-line install (recommended, no Gatekeeper fix needed)**: downloading via curl never sets macOS's quarantine attribute, so the app opens cleanly with no "damaged" prompt (use the `-arm64.dmg` for Apple Silicon, the plain dmg for Intel):
 
 ```bash
-curl -L -o /tmp/HuobaoDrama.dmg https://installer.firemux.site/huobao-drama/v4.0.11/HuobaoDrama-4.0.11-arm64.dmg \
-  && hdiutil attach -nobrowse /tmp/HuobaoDrama.dmg \
-  && cp -R /Volumes/HuobaoDrama*/HuobaoDrama.app /Applications/ \
-  && hdiutil detach /Volumes/HuobaoDrama*
+curl -L -o /tmp/ApkayADramaGenerator.dmg https://installer.firemux.site/huobao-drama/v4.0.11/ApkayADramaGenerator-4.0.11-arm64.dmg \
+  && hdiutil attach -nobrowse /tmp/ApkayADramaGenerator.dmg \
+  && cp -R /Volumes/ApkayADramaGenerator*/ApkayADramaGenerator.app /Applications/ \
+  && hdiutil detach /Volumes/ApkayADramaGenerator*
 ```
 
 No build required — download the dmg/exe and install. Installed clients auto-update via the built-in updater. (To package from source instead, see the commands below.)
@@ -351,20 +351,20 @@ npm run dist        # macOS dmg (arm64 + Intel)
 npm run dist:win    # Windows NSIS installer (win-x64, cross-buildable on macOS)
 
 # Artifacts
-# desktop/release/HuobaoDrama-<version>-arm64.dmg     (Apple Silicon)
-# desktop/release/HuobaoDrama-<version>.dmg           (Intel)
-# desktop/release/HuobaoDrama Setup <version>.exe     (Windows)
+# desktop/release/ApkayADramaGenerator-<version>-arm64.dmg     (Apple Silicon)
+# desktop/release/ApkayADramaGenerator-<version>.dmg           (Intel)
+# desktop/release/ApkayADramaGenerator Setup <version>.exe     (Windows)
 ```
 
 Installation notes:
 
 - The macOS build is unsigned — on first launch you may see "App is damaged and can't be opened" (common on Apple Silicon). This is Gatekeeper's quarantine attribute, not actual file damage. Two ways to fix it:
   1. **The dmg bundles a fix script**: after dragging the app into Applications, double-click the "如提示已损坏请双击我.command" script at the bottom of the dmg window — it removes the quarantine attribute automatically;
-  2. Or run `sudo xattr -cr /Applications/HuobaoDrama.app` in Terminal.
+  2. Or run `sudo xattr -cr /Applications/ApkayADramaGenerator.app` in Terminal.
 
   The fix is one-time only — the app then launches normally, and in-app auto-updates are not affected.
 - The Windows build is unsigned — SmartScreen will prompt "More info → Run anyway"
-- User-data directory: `~/Library/Application Support/HuobaoDrama/` (database, generated media, writable copies of online-edited skills)
+- User-data directory: `~/Library/Application Support/ApkayADramaGenerator/` (database, generated media, writable copies of online-edited skills)
 - FFmpeg/FFprobe binaries are bundled — no system install needed
 - Electron is pinned to 37.x: better-sqlite3's win32 prebuilds max out at that ABI (the key to compilation-free cross-packaging)
 - External links open in the system browser (e.g. "Get a key at api.firemux.com")
@@ -517,7 +517,7 @@ HUOBAO_VERSION=4.0.5 docker compose up -d --build
 
 ### Q: Where does the desktop app store data?
 
-A: `~/Library/Application Support/HuobaoDrama/data/` (SQLite database + generated images/videos); writable copies of online-edited skills live in the sibling `workspace/` directory. In development mode the repo's `data/` directory is used instead.
+A: `~/Library/Application Support/ApkayADramaGenerator/data/` (SQLite database + generated images/videos); writable copies of online-edited skills live in the sibling `workspace/` directory. In development mode the repo's `data/` directory is used instead.
 
 ### Q: How do I migrate legacy MySQL data to SQLite?
 

@@ -47,13 +47,13 @@ let backendStartupTail = ''
 // 不依赖 package.json 命名（打包后与 dev 同名会导致单实例锁误杀）
 const userDataDir = path.join(
   app.getPath('appData'),
-  app.isPackaged ? 'HuobaoDrama' : 'HuobaoDrama-Dev',
+  app.isPackaged ? 'ApkayADramaGenerator' : 'ApkayADramaGenerator-Dev',
 )
 try {
   fs.mkdirSync(userDataDir, { recursive: true })
   app.setPath('userData', userDataDir)
 } catch (error) {
-  dialog.showErrorBox('Huobao Drama failed to start', `Cannot prepare user folder: ${userDataDir}\n${(error as Error).message}`)
+  dialog.showErrorBox('ApkayA Drama Generator failed to start', `Cannot prepare user folder: ${userDataDir}\n${(error as Error).message}`)
   app.exit(1)
 }
 
@@ -66,7 +66,7 @@ function failStartup(error: unknown) {
   const message = redactStartupLog(error instanceof Error ? error.message : error)
   startupLog.write(`fatal: ${error instanceof Error ? error.stack : error}`)
   showMainWindow()
-  dialog.showErrorBox('Huobao Drama failed to start', `${message}\n\nStartup log: ${startupLog.file}\nSend this log to support. You do not need to delete project data.`)
+  dialog.showErrorBox('ApkayA Drama Generator failed to start', `${message}\n\nStartup log: ${startupLog.file}\nSend this log to support. You do not need to delete project data.`)
   app.quit()
 }
 process.on('uncaughtException', failStartup)
@@ -254,7 +254,7 @@ function createWindow(appDistDir = __dirname) {
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 900,
-    title: 'Huobao Drama',
+    title: 'ApkayA Drama Generator',
     show: true,
     backgroundColor: '#f6f7fb',
     webPreferences: {
