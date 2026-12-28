@@ -17,15 +17,15 @@ export function resolveVoiceMentions(prompt: string, characters: VoiceCharacter[
     if (name === undefined) {
       const unknown = tail.match(voiceToken)
       // Numeric shot labels such as #01 are not voice mentions.
-      if (unknown?.index === 0 && !/^#\d+$/.test(unknown[0])) throw new Error(`音色引用「${unknown[0]}」无效，请选择当前分镜已绑定角色的音色`)
+      if (unknown?.index === 0 && !/^#\d+$/.test(unknown[0])) throw new Error(`Invalid voice reference "${unknown[0]}". Choose the voice of a character linked to this shot`)
       result += prompt[pos++]
       continue
     }
     const matches = characters.filter(c => c.name === name && c.bound !== false)
-    if (!matches.length) throw new Error(`音色引用「#${name}」无效，该角色未绑定到当前分镜`)
-    if (matches.length > 1) throw new Error(`当前分镜存在同名角色「${name}」，请先修改角色名称再引用音色`)
+    if (!matches.length) throw new Error(`Invalid voice reference "#${name}": that character is not linked to this shot`)
+    if (matches.length > 1) throw new Error(`This shot has characters sharing the name "${name}". Rename one before referencing the voice`)
     const url = matches[0].voiceAudioUrl?.trim()
-    if (!url) throw new Error(`角色「${name}」尚未上传音色或音色已移除，请重新上传后生成`)
+    if (!url) throw new Error(`Character "${name}" has no voice sample, or it was removed. Upload it again before generating`)
     let index = audioUrls.indexOf(url)
     if (index < 0) { index = audioUrls.length; audioUrls.push(url) }
     hasVoiceReferences = true
@@ -40,7 +40,7 @@ export function resolveVoiceMentions(prompt: string, characters: VoiceCharacter[
 export async function resolveStoryboardVoiceReferences(prompt: string, storyboardId: number | undefined, existingAudio: string[]) {
   if (!prompt.includes('#')) return { prompt, audioUrls: existingAudio, hasVoiceReferences: false }
   if (!storyboardId) {
-    if ([...prompt.matchAll(new RegExp(voiceToken, 'gu'))].some(match => !/^#\d+$/.test(match[0]))) throw new Error('引用角色音色时必须指定当前分镜')
+    if ([...prompt.matchAll(new RegExp(voiceToken, 'gu'))].some(match => !/^#\d+$/.test(match[0]))) throw new Error('A shot must be specified when referencing a character voice')
     return { prompt, audioUrls: existingAudio, hasVoiceReferences: false }
   }
   const characters = await db.select({ name: schema.characters.name, voiceAudioUrl: schema.characters.voiceAudioUrl, boundId: schema.storyboardCharacters.characterId })

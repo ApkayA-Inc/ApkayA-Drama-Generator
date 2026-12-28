@@ -144,7 +144,7 @@ export async function fetchImageAsCompressedDataUrl(
     { signal: AbortSignal.timeout(30_000) },
     { maxRetries: 1, backoffMs: [600], allowFiremuxFailover: false },
   )
-  if (!resp.ok) throw new Error(`下载参考图失败: HTTP ${resp.status}`)
+  if (!resp.ok) throw new Error(`Failed to download reference image: HTTP ${resp.status}`)
   return compressImageAsDataUrl(Buffer.from(await resp.arrayBuffer()), options)
 }
 

@@ -120,7 +120,7 @@ export async function exportEpisodeJianyingDraft(
   storyboardIds?: number[],
 ): Promise<{ filename: string; zipBuffer: Buffer }> {
   const [episode] = await db.select().from(schema.episodes).where(eq(schema.episodes.id, episodeId))
-  if (!episode) throw new Error('剧集不存在')
+  if (!episode) throw new Error('Episode not found')
   const [drama] = await db.select().from(schema.dramas).where(eq(schema.dramas.id, episode.dramaId))
 
   let storyboards = await db.select().from(schema.storyboards)
@@ -137,7 +137,7 @@ export async function exportEpisodeJianyingDraft(
     .filter((c): c is { sb: typeof storyboards[number]; relUrl: string } => Boolean(c.relUrl && fs.existsSync(toAbsPath(c.relUrl))))
 
   if (!readyClips.length) {
-    throw new Error('当前剧集暂无已落盘的分镜视频，请先生成视频后再导出剪映草稿')
+    throw new Error('This episode has no saved shot videos. Generate videos before exporting a Jianying draft')
   }
 
   const probes = await Promise.all(

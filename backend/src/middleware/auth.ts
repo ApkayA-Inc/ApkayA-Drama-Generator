@@ -99,7 +99,7 @@ export async function apiAuthMiddleware(c: Context, next: Next) {
     return next()
   }
   if (isRequestAuthenticated(c)) return next()
-  return c.json({ code: 401, message: '未授权访问，请先输入访问口令解锁' }, 401)
+  return c.json({ code: 401, message: 'Unauthorized: enter the access passphrase to unlock' }, 401)
 }
 
 /** 静态媒体鉴权中间件（支持已登录 Cookie/Bearer 或上游模型临时签名） */
@@ -109,5 +109,5 @@ export async function staticAuthMiddleware(c: Context, next: Next) {
   const exp = c.req.query('exp')
   const sig = c.req.query('sig')
   if (verifyStaticMediaSignature(c.req.path, exp, sig)) return next()
-  return c.json({ code: 401, message: '媒体资源受保护，未授权访问' }, 401)
+  return c.json({ code: 401, message: 'Protected media: unauthorized access' }, 401)
 }

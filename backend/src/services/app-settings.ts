@@ -1,10 +1,12 @@
 /**
- * 应用级全局设置（app_settings key-value 表）
- * AI 内容语言：所有 Agent 产出（剧本/提取/分镜/提示词）统一使用的目标语言
- * 层次约束：本模块只依赖 db，严禁反向 import agents/*（agents/context.ts 会引用本模块）
+ * App-wide settings (app_settings key-value table).
+ * AI content language: the target language for all agent output
+ * (scripts, extraction, storyboards, prompts).
+ * Layering rule: this module depends only on db and must never import agents/*
+ * (agents/context.ts imports this module).
  *
- * 注意：刻意做成同步 API（better-sqlite3 驱动的 .get()/.run()），
- * 供 agents/context.ts 的同步 buildAgentRequestContext 内部直接调用
+ * Note: the API is deliberately synchronous (better-sqlite3 .get()/.run()) so that
+ * buildAgentRequestContext in agents/context.ts can call it directly.
  */
 import { eq } from 'drizzle-orm'
 import { db, schema } from '../db/index.js'
@@ -19,15 +21,15 @@ function isContentLanguage(v: unknown): v is ContentLanguage {
   return typeof v === 'string' && (CONTENT_LANGUAGES as readonly string[]).includes(v)
 }
 
-/** 读取全局内容语言；未设置或值非法时回退 'zh'（保持历史默认行为） */
+/** Read the global content language; falls back to 'en' when unset or invalid */
 export function getContentLanguage(): ContentLanguage {
   const row = db.select().from(schema.appSettings)
     .where(eq(schema.appSettings.key, CONTENT_LANGUAGE_KEY))
     .get()
-  return isContentLanguage(row?.value) ? row.value : 'zh'
+  return isContentLanguage(row?.value) ? row.value : 'en'
 }
 
-/** 写入全局内容语言（upsert） */
+/** Write the global content language (upsert) */
 export function setContentLanguage(lang: ContentLanguage): ContentLanguage {
   if (!isContentLanguage(lang)) throw new Error(`Invalid content language: ${lang}`)
   db.insert(schema.appSettings)
@@ -48,7 +50,7 @@ function sanitizeTourIds(ids: unknown): string[] {
   return [...new Set(ids.filter(v => typeof v === 'string' && v.length > 0 && v.length <= 100))].slice(0, MAX_TOURS_SEEN)
 }
 
-/** 已看过的引导漫游 id 列表（JSON 数组存储）；桌面端端口随启动变化，localStorage 不可靠，故落库 */
+/** Seen guided-tour ids (stored as a JSON array). The desktop port changes between launches, so localStorage is unreliable and the list lives in the db */
 export function getToursSeen(): string[] {
   const row = db.select().from(schema.appSettings)
     .where(eq(schema.appSettings.key, TOURS_SEEN_KEY))
@@ -56,7 +58,7 @@ export function getToursSeen(): string[] {
   try { return sanitizeTourIds(JSON.parse(row?.value || '[]')) } catch { return [] }
 }
 
-/** 写入已看过的引导漫游 id 列表（upsert） */
+/** Save the seen guided-tour ids (upsert) */
 export function setToursSeen(ids: unknown): string[] {
   const clean = sanitizeTourIds(ids)
   const value = JSON.stringify(clean)
@@ -70,8 +72,9 @@ export function setToursSeen(ids: unknown): string[] {
   return clean
 }
 
-// ===== AI 改写屏蔽词 =====
-// 例如「百家乐」这类容易触发下游生图/生视频内容审核的词；可选替换词，留空则要求 AI 换种说法
+// ===== Banned words for AI rewriting =====
+// Words (e.g. "baccarat") that tend to trip image/video content moderation downstream.
+// The replacement is optional; if empty, the AI is asked to rephrase
 const BANNED_WORDS_KEY = 'banned_words'
 const MAX_BANNED_WORDS = 500
 
@@ -84,7 +87,7 @@ function sanitizeBannedWords(input: unknown): BannedWord[] {
   for (const it of input) {
     const word = String((it as any)?.word ?? '').trim().slice(0, 50)
     const replace = String((it as any)?.replace ?? '').trim().slice(0, 50)
-    // 替换词里不能再含有屏蔽词本身，否则替换后仍命中
+    // A replacement must not contain the banned word, or it would still match afterwards
     if (!word || seen.has(word) || replace.includes(word)) continue
     seen.add(word)
     out.push({ word, replace })
@@ -110,8 +113,9 @@ export function setBannedWords(list: unknown): BannedWord[] {
 }
 
 /**
- * 按屏蔽词处理文本：有替换词的直接替换（长词优先，避免短词先替换破坏长词），
- * 返回替换后的文本、已替换项、以及仍残留（无替换词）的屏蔽词
+ * Apply the banned-word list to text. Words with a replacement are substituted
+ * (longest first, so a short word cannot break a longer one).
+ * Returns the new text, what was replaced, and banned words still present.
  */
 export function applyBannedWords(text: string, list = getBannedWords()) {
   let out = text

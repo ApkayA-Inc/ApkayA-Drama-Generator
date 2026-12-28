@@ -81,22 +81,22 @@ export async function assertSafeProbeUrl(rawUrl: string): Promise<URL> {
   try {
     parsed = new URL(rawUrl)
   } catch {
-    throw new SsrfBlockedError('无效的 Base URL 格式')
+    throw new SsrfBlockedError('Invalid Base URL format')
   }
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new SsrfBlockedError('仅支持 http 或 https 协议')
+    throw new SsrfBlockedError('Only http or https is supported')
   }
 
   const hostname = parsed.hostname.replace(/^\[|\]$/g, '')
   if (!hostname) {
-    throw new SsrfBlockedError('缺少有效的域名或主机地址')
+    throw new SsrfBlockedError('Missing a valid domain or host')
   }
 
   // 云元数据域名黑名单
   const lowerHost = hostname.toLowerCase()
   if (lowerHost === 'metadata.google.internal' || lowerHost === 'metadata.tencentyun.com' || lowerHost === '100.100.100.200') {
-    throw new SsrfBlockedError('禁止探测云实例元数据服务地址')
+    throw new SsrfBlockedError('Probing cloud instance metadata addresses is forbidden')
   }
 
   const blockPrivate = shouldBlockPrivateProbe()
@@ -104,10 +104,10 @@ export async function assertSafeProbeUrl(rawUrl: string): Promise<URL> {
 
   if (ipType !== 0) {
     if (isAlwaysBlockedIp(hostname)) {
-      throw new SsrfBlockedError('目标地址属于受保护的链路本地或元数据网段，已拒绝访问')
+      throw new SsrfBlockedError('Target is in a protected link-local or metadata range and was refused')
     }
     if (blockPrivate && isPrivateOrLoopbackIp(hostname)) {
-      throw new SsrfBlockedError('当前安全策略禁止探测内网或本机回环地址（如需连接局域网模型可设置 ALLOW_PRIVATE_AI_HOST=true）')
+      throw new SsrfBlockedError('The security policy blocks probing private or loopback addresses (set ALLOW_PRIVATE_AI_HOST=true for LAN models)')
     }
     return parsed
   }
@@ -122,10 +122,10 @@ export async function assertSafeProbeUrl(rawUrl: string): Promise<URL> {
 
   for (const rec of records) {
     if (isAlwaysBlockedIp(rec.address)) {
-      throw new SsrfBlockedError('目标域名解析到受保护的链路本地或元数据地址，已拒绝访问')
+      throw new SsrfBlockedError('Domain resolves to a protected link-local or metadata address and was refused')
     }
     if (blockPrivate && isPrivateOrLoopbackIp(rec.address)) {
-      throw new SsrfBlockedError('目标域名解析到内网或回环地址，已被安全策略拦截')
+      throw new SsrfBlockedError('Domain resolves to a private or loopback address and was blocked')
     }
   }
 

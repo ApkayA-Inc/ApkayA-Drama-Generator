@@ -72,13 +72,15 @@ test('single, batch and initial-breakdown agents get voice rules in every conten
 test('custom and missing prompt templates retain the runtime voice rules', async () => {
   const file = path.join(process.env.WORKSPACE_PATH!, 'prompts/prompt_generator.md')
   const original = await fs.readFile(file, 'utf8')
+  // This test edits the Chinese template, so request Chinese explicitly
+  const zhContext = buildAgentRequestContext({ dramaId: drama.id, episodeId: ep.id, language: 'zh' })
   try {
     await fs.writeFile(file, '---\nname: Custom\nmodel: ""\n---\nCustom prompt sentinel.')
-    const custom = String(await agentRegistry.prompt_generator.getInstructions({ requestContext }))
+    const custom = String(await agentRegistry.prompt_generator.getInstructions({ requestContext: zhContext }))
     assert.match(custom, /Custom prompt sentinel/)
     assert.match(custom, /available_voice_references/)
     await fs.rm(file)
-    const fallback = String(await agentRegistry.prompt_generator.getInstructions({ requestContext }))
+    const fallback = String(await agentRegistry.prompt_generator.getInstructions({ requestContext: zhContext }))
     assert.match(fallback, /available_voice_references/)
   } finally { await fs.writeFile(file, original) }
 })
@@ -99,14 +101,14 @@ test('a generated voice binding saves editable tokens and resolves to the corres
 test('invented, unbound, removed and missing voice references cannot replace a saved prompt', async () => {
   const before = row().videoPrompt
   for (const name of ['虚构角色', unbound.name, noVoice.name, deleted.name]) {
-    await assert.rejects(call('updateStoryboard', { storyboard_id: sb.id, video_prompt: `音色：#${name}` }), /音色/)
+    await assert.rejects(call('updateStoryboard', { storyboard_id: sb.id, video_prompt: `音色：#${name}` }), /[Vv]oice/)
     assert.equal(row().videoPrompt, before)
   }
   db.update(schema.characters).set({ voiceAudioUrl: null }).where(eq(schema.characters.id, speaker.id)).run()
   try {
     const context = await call('readStoryboardContext', {})
     assert.equal(context.existing_storyboards[0].available_voice_references.some((v: any) => v.character_id === speaker.id), false)
-    await assert.rejects(call('updateStoryboard', { storyboard_id: sb.id, video_prompt: '#林小雨' }), /尚未上传/)
+    await assert.rejects(call('updateStoryboard', { storyboard_id: sb.id, video_prompt: '#林小雨' }), /no voice sample/)
     assert.equal(row().videoPrompt, before)
   } finally { db.update(schema.characters).set({ voiceAudioUrl: speaker.voiceAudioUrl }).where(eq(schema.characters.id, speaker.id)).run() }
 })
@@ -115,7 +117,7 @@ test('initial breakdown validates voices before replacement and persists valid b
   const before = row().videoPrompt
   await assert.rejects(call('saveStoryboards', { replace_existing: true, storyboards: [
     { shot_number: 1, character_ids: [speaker.id], video_prompt: '#虚构角色' },
-  ] }), /音色/)
+  ] }), /[Vv]oice/)
   assert.equal(row().videoPrompt, before)
   await call('saveStoryboards', { storyboards: [
     { shot_number: 2, character_ids: [speaker.id], description: '林小雨说：「再见。」', video_prompt: '0-3秒：@林小雨挥手，#林小雨说：「再见。」' },

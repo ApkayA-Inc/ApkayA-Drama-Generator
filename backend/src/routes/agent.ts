@@ -89,7 +89,7 @@ function isToolResultFailure(entry: any): boolean {
 }
 
 export function extractStreamErrorMessage(err: unknown): string {
-  if (!err) return 'Agent 执行失败'
+  if (!err) return 'Agent execution failed'
   if (err instanceof Error) return safeTaskError(err)
   if (typeof err === 'string') return safeTaskError(err)
   if (typeof err === 'object') {
@@ -145,19 +145,19 @@ export function describeAgentToolStep(toolName: string | null): string {
 app.post('/:type/stream', async (c) => {
   const agentType = c.req.param('type')
   if (!validAgentTypes.includes(agentType)) {
-    return badRequest(c, `无效的 Agent 类型：${agentType}`)
+    return badRequest(c, `Invalid agent type: ${agentType}`)
   }
 
   const body = await c.req.json().catch(() => ({}))
   const { message, drama_id, episode_id } = body
 
   if (!episode_id || !drama_id) {
-    return badRequest(c, '需要 drama_id 与 episode_id')
+    return badRequest(c, 'drama_id and episode_id are required')
   }
 
   const agent = mastra.getAgent(agentType)
   if (!agent) {
-    return badRequest(c, 'Agent 不存在')
+    return badRequest(c, 'Agent not found')
   }
 
   const requestContext = buildAgentRequestContext({
@@ -251,10 +251,10 @@ app.post('/:type/stream', async (c) => {
             }),
           })
         } else if (chunkType === 'tool-error') {
-          streamError = chunk?.payload?.error ?? chunk?.error ?? new Error('Agent 工具执行失败')
+          streamError = chunk?.payload?.error ?? chunk?.error ?? new Error('Agent tool execution failed')
         } else if (chunkType === 'error') {
           // Mastra v1.17 fullStream 遇到模型超时/上游报错时不会 throw，而是产出 error chunk 后正常结束循环
-          streamError = chunk?.payload?.error ?? chunk?.error ?? chunk?.payload ?? new Error('Agent 流式执行异常')
+          streamError = chunk?.payload?.error ?? chunk?.error ?? chunk?.payload ?? new Error('Agent streaming error')
         } else if (chunkType === 'step-finish') {
           const u = extractTokenCounts(chunk?.payload?.output?.usage ?? chunk?.payload?.usage ?? chunk?.usage)
           stepInputTokens += u.inputTokens
@@ -263,7 +263,7 @@ app.post('/:type/stream', async (c) => {
         } else if (chunkType === 'finish') {
           finalUsage = chunk?.payload?.output?.usage ?? chunk?.payload?.totalUsage ?? chunk?.payload?.usage ?? chunk?.usage ?? finalUsage
           if (!streamError && chunk?.payload?.stepResult?.reason === 'error') {
-            streamError = new Error('模型调用超时或中断')
+            streamError = new Error('Model call timed out or was interrupted')
           }
         }
       }
@@ -350,7 +350,7 @@ app.post('/:type/stream', async (c) => {
 app.post('/:type/chat', async (c) => {
   const agentType = c.req.param('type')
   if (!validAgentTypes.includes(agentType)) {
-    return badRequest(c, `无效的 Agent 类型：${agentType}`)
+    return badRequest(c, `Invalid agent type: ${agentType}`)
   }
 
   const body = await c.req.json()
@@ -365,13 +365,13 @@ app.post('/:type/chat', async (c) => {
 
   if (!episode_id || !drama_id) {
     logTaskError('Agent', agentType, { reason: 'missing drama_id or episode_id' })
-    return badRequest(c, '需要 drama_id 与 episode_id')
+    return badRequest(c, 'drama_id and episode_id are required')
   }
 
   const agent = mastra.getAgent(agentType)
   if (!agent) {
     logTaskError('Agent', agentType, { reason: 'agent not found' })
-    return badRequest(c, 'Agent 不存在')
+    return badRequest(c, 'Agent not found')
   }
 
   const requestContext = buildAgentRequestContext({
@@ -428,14 +428,14 @@ app.post('/:type/chat', async (c) => {
     const elapsed = ((performance.now() - startTime) / 1000).toFixed(1)
     logTaskError('Agent', agentType, { elapsedSeconds: elapsed, error: err.message })
     console.error(err.stack || err)
-    return badRequest(c, err.message || 'Agent 执行失败')
+    return badRequest(c, err.message || 'Agent execution failed')
   }
 })
 
 // GET /agent/:type/debug
 app.get('/:type/debug', async (c) => {
   const agentType = c.req.param('type')
-  if (!validAgentTypes.includes(agentType)) return badRequest(c, '无效的 Agent 类型')
+  if (!validAgentTypes.includes(agentType)) return badRequest(c, 'Invalid agent type')
   return success(c, { agent_type: agentType, valid: true })
 })
 

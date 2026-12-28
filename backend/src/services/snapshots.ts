@@ -200,7 +200,7 @@ export async function restoreEpisodeSnapshot(episodeId: number, snapshotId: numb
   const [snap] = await db.select().from(schema.episodeSnapshots)
     .where(and(eq(schema.episodeSnapshots.id, snapshotId), eq(schema.episodeSnapshots.episodeId, episodeId)))
 
-  if (!snap) throw new Error('历史快照不存在')
+  if (!snap) throw new Error('Snapshot not found')
   const parsed = JSON.parse(snap.payload)
   const ts = now()
 
@@ -270,5 +270,5 @@ export async function restoreEpisodeSnapshot(episodeId: number, snapshotId: numb
     return { snapshotType: 'storyboards' }
   }
 
-  throw new Error(`未知快照类型：${snap.snapshotType}`)
+  throw new Error(`Unknown snapshot type: ${snap.snapshotType}`)
 }

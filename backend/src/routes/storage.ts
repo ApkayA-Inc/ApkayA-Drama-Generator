@@ -111,7 +111,7 @@ app.post('/relay/test', async (c) => {
     const res = await probeMediaRelayConnection(body)
     return success(c, res)
   } catch (err: any) {
-    return badRequest(c, err?.message || '云存储中转探测失败')
+    return badRequest(c, err?.message || 'Cloud relay probe failed')
   }
 })
 

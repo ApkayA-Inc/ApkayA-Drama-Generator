@@ -25,10 +25,10 @@ app.post('/login', async (c) => {
   const body = await c.req.json().catch(() => ({}))
   const token = typeof body?.token === 'string' ? body.token : ''
   if (!token.trim()) {
-    return badRequest(c, '请输入访问口令')
+    return badRequest(c, 'Enter the access passphrase')
   }
   if (!verifyAccessToken(token)) {
-    return c.json({ code: 401, message: '访问口令错误' }, 401)
+    return c.json({ code: 401, message: 'Wrong access passphrase' }, 401)
   }
 
   setCookie(c, SESSION_COOKIE_NAME, createSessionValue(), {

@@ -23,7 +23,7 @@ function toAbsPath(relativePath: string): string {
 app.post('/episodes/:id/merge', async (c) => {
   const episodeId = Number(c.req.param('id'))
   const [ep] = await db.select().from(schema.episodes).where(eq(schema.episodes.id, episodeId))
-  if (!ep) return badRequest(c, '剧集不存在')
+  if (!ep) return badRequest(c, 'Episode not found')
 
   let storyboardIds: number[] | undefined
   let burnSubtitles = false
@@ -77,7 +77,7 @@ app.get('/episodes/:id/subtitles', async (c) => {
   const filterIds = rawIds ? new Set(rawIds.split(',').map(Number).filter(Boolean)) : null
 
   const [ep] = await db.select().from(schema.episodes).where(eq(schema.episodes.id, episodeId))
-  if (!ep) return notFound(c, '剧集不存在')
+  if (!ep) return notFound(c, 'Episode not found')
   const [drama] = await db.select().from(schema.dramas).where(eq(schema.dramas.id, ep.dramaId))
 
   let sbs = (await db.select().from(schema.storyboards)
@@ -88,7 +88,7 @@ app.get('/episodes/:id/subtitles', async (c) => {
   if (filterIds?.size) {
     sbs = sbs.filter(sb => filterIds.has(sb.id))
   }
-  if (!sbs.length) return badRequest(c, '当前剧集暂无分镜数据')
+  if (!sbs.length) return badRequest(c, 'This episode has no storyboard data')
 
   const shotInputs = await Promise.all(
     sbs.map(async (sb) => {
@@ -108,7 +108,7 @@ app.get('/episodes/:id/subtitles', async (c) => {
 
   const cues = buildEpisodeSubtitleCues(shotInputs)
   if (!cues.length) {
-    return badRequest(c, '分镜描述中未检测到角色台词或旁白')
+    return badRequest(c, 'No character dialogue or narration found in the shot descriptions')
   }
 
   const canvas = resolveTargetCanvas(drama?.aspectRatio, ep.resolution)
@@ -144,7 +144,7 @@ app.get('/episodes/:id/jianying-draft', async (c) => {
       },
     })
   } catch (err: any) {
-    return badRequest(c, err?.message || '导出剪映草稿失败')
+    return badRequest(c, err?.message || 'Failed to export Jianying draft')
   }
 })
 

@@ -117,7 +117,7 @@ export async function importMysqlData(
   })()
 
   if (mismatch.length) {
-    throw new Error(`行数不一致: ${mismatch.join(', ')}`)
+    throw new Error(`Row count mismatch: ${mismatch.join(', ')}`)
   }
   return { totalSrc, totalDst }
 }

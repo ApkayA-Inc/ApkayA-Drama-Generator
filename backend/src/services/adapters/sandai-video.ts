@@ -41,7 +41,7 @@ export class SandaiVideoAdapter implements VideoProviderAdapter {
   buildGenerateRequest(config: AIConfig, record: VideoGenerationRecord): ProviderRequest {
     const model = (record.model || config.model || DEFAULT_MODEL).trim()
     if (!model.toLowerCase().startsWith(MAGI_MODEL_PREFIX)) {
-      throw new Error(`Sand.ai 仅支持 MAGI-2 系列模型（magi-2*），当前: ${model}`)
+      throw new Error(`Sand.ai only supports MAGI-2 models (magi-2*), got: ${model}`)
     }
 
     const prompt = (record.prompt || '').trim()
@@ -52,13 +52,13 @@ export class SandaiVideoAdapter implements VideoProviderAdapter {
     const refAudios = parseUrlArray(record.referenceAudioUrls)
 
     if (refImages.length > REF_LIMITS.images || refVideos.length > REF_LIMITS.videos || refAudios.length > REF_LIMITS.audios) {
-      throw new Error(`MAGI-2 参考素材超限：图片≤${REF_LIMITS.images}、视频≤${REF_LIMITS.videos}、音频≤${REF_LIMITS.audios}`)
+      throw new Error(`MAGI-2 too many references: images≤${REF_LIMITS.images}, videos≤${REF_LIMITS.videos}, audio≤${REF_LIMITS.audios}`)
     }
     if (lastFrame && !firstFrame) {
-      throw new Error('MAGI-2 尾帧必须与首帧同时传入')
+      throw new Error('MAGI-2 a last frame requires a first frame')
     }
     if (!prompt && !firstFrame && !refImages.length && !refVideos.length && !refAudios.length) {
-      throw new Error('MAGI-2 需要至少提供提示词或参考素材')
+      throw new Error('MAGI-2 needs at least a prompt or reference assets')
     }
 
     const content: any[] = []
@@ -112,7 +112,7 @@ export class SandaiVideoAdapter implements VideoProviderAdapter {
     if (videoUrl) {
       return { isAsync: false, videoUrl }
     }
-    throw new Error('MAGI-2 响应中缺少任务 id 或 video_url')
+    throw new Error('MAGI-2 response is missing a task id or video_url')
   }
 
   buildPollRequest(config: AIConfig, taskId: string): ProviderRequest {
@@ -143,7 +143,7 @@ export class SandaiVideoAdapter implements VideoProviderAdapter {
       const err = result?.error
       const msg = typeof err === 'string'
         ? err
-        : (err?.message || (err ? JSON.stringify(err) : '') || (status === 'expired' ? 'MAGI-2 任务已过期' : 'MAGI-2 视频生成失败'))
+        : (err?.message || (err ? JSON.stringify(err) : '') || (status === 'expired' ? 'MAGI-2 task expired' : 'MAGI-2 video generation failed'))
       const code = err && typeof err === 'object' && err.code ? `[${err.code}] ` : ''
       return { status: 'failed', error: `${code}${msg}` }
     }

@@ -43,31 +43,31 @@ app.post(
   '/image',
   bodyLimit({
     maxSize: IMAGE_MAX + 64 * 1024,
-    onError: c => badRequest(c, '图片文件大小不能超过 20MB'),
+    onError: c => badRequest(c, 'Image file cannot exceed 20MB'),
   }),
   async (c) => {
     const body = await c.req.parseBody()
     const file = body['file']
 
     if (!file || !(file instanceof File)) {
-      return badRequest(c, '文件必填')
+      return badRequest(c, 'File is required')
     }
 
     const ext = extOf(file.name)
     const mimeKnown = file.type && file.type !== 'application/octet-stream'
     if (!IMAGE_EXT.has(ext) || (mimeKnown && !IMAGE_MIME.has(file.type))) {
-      return badRequest(c, `仅支持 ${Array.from(IMAGE_EXT).join('/')} 格式的图片文件`)
+      return badRequest(c, `Only ${Array.from(IMAGE_EXT).join('/')} image files are supported`)
     }
 
     const buffer = await file.arrayBuffer()
     if (!buffer.byteLength) {
-      return badRequest(c, '图片文件内容不能为空')
+      return badRequest(c, 'Image file cannot be empty')
     }
     if (buffer.byteLength > IMAGE_MAX) {
-      return badRequest(c, '图片文件大小不能超过 20MB')
+      return badRequest(c, 'Image file cannot exceed 20MB')
     }
     if (!hasValidImageMagicBytes(new Uint8Array(buffer))) {
-      return badRequest(c, '图片文件头校验失败，请上传有效的 PNG/JPG/WEBP/GIF 图片')
+      return badRequest(c, 'Image header check failed. Upload a valid PNG/JPG/WEBP/GIF image')
     }
 
     const path = await saveUploadedFile(buffer, 'uploads', file.name)
@@ -87,21 +87,21 @@ async function saveMediaUpload(
   const body = await c.req.parseBody()
   const file = body['file']
   if (!file || !(file instanceof File)) {
-    return badRequest(c, '文件必填')
+    return badRequest(c, 'File is required')
   }
   const label = kind === 'video' ? '视频' : '音频'
   const ext = extOf(file.name)
   // MIME 可伪造，扩展名兜底；空 / octet-stream 视为未知类型，仅按扩展名校验
   const mimeKnown = file.type && file.type !== 'application/octet-stream'
   if (!allowedExt.has(ext) || (mimeKnown && !allowedMime.has(file.type))) {
-    return badRequest(c, `仅支持 ${Array.from(allowedExt).join('/')} 格式的${label}文件`)
+    return badRequest(c, `Only ${Array.from(allowedExt).join('/')} ${label} files are supported`)
   }
   const buffer = await file.arrayBuffer()
   if (!buffer.byteLength) {
-    return badRequest(c, `${label}文件内容不能为空`)
+    return badRequest(c, `${label} file cannot be empty`)
   }
   if (buffer.byteLength > maxBytes) {
-    return badRequest(c, `${label}文件大小不能超过 ${Math.round(maxBytes / 1024 / 1024)}MB`)
+    return badRequest(c, `${label} file cannot exceed ${Math.round(maxBytes / 1024 / 1024)}MB`)
   }
   const path = await saveUploadedFile(buffer, 'uploads', file.name)
   return success(c, { url: `/${path}`, path })
@@ -112,14 +112,14 @@ app.post(
   '/video',
   bodyLimit({
     maxSize: VIDEO_MAX + 64 * 1024,
-    onError: c => badRequest(c, '视频文件大小不能超过 50MB'),
+    onError: c => badRequest(c, 'Video file cannot exceed 50MB'),
   }),
   async (c) => saveMediaUpload(c, 'video', VIDEO_EXT, VIDEO_MIME, VIDEO_MAX),
 )
 
 // POST /upload/audio — 参考音频上传（Seedance 多模态参考用）
 app.post('/audio', bodyLimit({ maxSize: AUDIO_MAX_BYTES + 64 * 1024,
-  onError: c => badRequest(c, '音频文件大小不能超过 20MB'),
+  onError: c => badRequest(c, 'Audio file cannot exceed 20MB'),
 }), async (c) => {
   try {
     const body = await c.req.parseBody()

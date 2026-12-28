@@ -126,17 +126,17 @@ export async function mergeEpisodeVideos(
     .map(sb => ({ sb, url: sb.videoUrl || sb.composedVideoUrl }))
     .filter(c => Boolean(c.url)) as { sb: typeof storyboards[number]; url: string }[]
 
-  if (clips.length === 0) throw new Error('所选镜头还没有可拼接的视频')
+  if (clips.length === 0) throw new Error('The selected shots have no videos to merge yet')
 
   const suite = await checkFfmpegSuite()
   if (!suite.ffmpeg || !suite.ffprobe) {
-    throw new Error('本机 ffmpeg 不可用，无法拼接视频（常见于 node_modules 跨平台拷贝或 ffmpeg-static 下载损坏）。请删除 node_modules 后在本机重新 npm install，或设置 FFMPEG_BIN 指向有效的 ffmpeg 可执行文件后重启服务')
+    throw new Error('Local ffmpeg is unavailable, so videos cannot be merged (often caused by node_modules copied across platforms or a broken ffmpeg-static download). Delete node_modules and run npm install again, or set FFMPEG_BIN to a valid ffmpeg executable and restart')
   }
 
   const missing = clips.filter(c => !fs.existsSync(toAbsPath(c.url)))
   if (missing.length > 0) {
     const nums = missing.map(c => `S${c.sb.storyboardNumber}`).join('、')
-    throw new Error(`镜头 ${nums} 的视频文件已丢失（本地文件不存在），请重新生成这些镜头的视频，或在拼接时取消勾选`)
+    throw new Error(`Video files are missing for shots ${nums}. Regenerate them or deselect them when merging`)
   }
 
   const videos = clips.map(c => c.url)

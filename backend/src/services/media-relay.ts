@@ -309,7 +309,7 @@ function resolveLocalStaticFile(rawPath: string): string {
     : path.resolve(STORAGE_ROOT, clean)
   const allowedRoot = path.resolve(DATA_ROOT) + path.sep
   if (!abs.startsWith(allowedRoot)) {
-    throw new Error('非法的本地媒体路径')
+    throw new Error('Invalid local media path')
   }
   return abs
 }
@@ -319,7 +319,7 @@ function resolveLocalStaticFile(rawPath: string): string {
  */
 export async function uploadLocalMediaToRelay(localRelativePath: string, cfg = getMediaRelayConfig()): Promise<string> {
   if (!isMediaRelayReady(cfg)) {
-    throw new Error('云存储临时中转未启用或配置不完整')
+    throw new Error('Temporary cloud storage relay is disabled or not fully configured')
   }
   const absPath = resolveLocalStaticFile(localRelativePath)
   const buf = await fsp.readFile(absPath)
@@ -345,7 +345,7 @@ export async function uploadLocalMediaToRelay(localRelativePath: string, cfg = g
 
   if (!resp.ok) {
     const errText = (await resp.text().catch(() => '')).slice(0, 200)
-    throw new Error(`云存储中转上传失败 (HTTP ${resp.status})${errText ? `: ${errText}` : ''}`)
+    throw new Error(`Cloud relay upload failed (HTTP ${resp.status})${errText ? `: ${errText}` : ''}`)
   }
 
   const ttlSeconds = 7200
@@ -375,7 +375,7 @@ export async function probeMediaRelayConnection(draftInput?: Record<string, any>
     : saved
 
   if (!cfg.endpoint || !cfg.bucket || !cfg.accessKeyId || !cfg.secretAccessKey) {
-    throw new Error('请填写完整的 Endpoint、Bucket、AccessKey ID 与 Secret Access Key')
+    throw new Error('Enter the full Endpoint, Bucket, AccessKey ID and Secret Access Key')
   }
 
   const testObjectUrl = buildS3ObjectUrl(cfg, 'huobao-relay/_probe.txt')
@@ -395,7 +395,7 @@ export async function probeMediaRelayConnection(draftInput?: Record<string, any>
     const detail = (await putResp.text().catch(() => '')).slice(0, 180)
     return {
       ok: false,
-      message: `上传探针失败 (HTTP ${putResp.status})，请核对密钥、Bucket 名称与地域 Endpoint${detail ? `：${detail}` : ''}`,
+      message: `Upload probe failed (HTTP ${putResp.status}). Check the keys, bucket name and region endpoint${detail ? `: ${detail}` : ''}`,
     }
   }
 
@@ -404,12 +404,12 @@ export async function probeMediaRelayConnection(draftInput?: Record<string, any>
   if (!getResp.ok) {
     return {
       ok: false,
-      message: `上传成功但读取验证失败 (HTTP ${getResp.status})，请检查自定义域名或桶读取权限`,
+      message: `Upload succeeded but read-back failed (HTTP ${getResp.status}). Check the custom domain or bucket read permission`,
     }
   }
 
   return {
     ok: true,
-    message: '云存储中转读写验证通过，本地参考音视频可自动签发临时外链',
+    message: 'Cloud relay read/write check passed. Temporary links for local reference audio/video can be signed automatically',
   }
 }

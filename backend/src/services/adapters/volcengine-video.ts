@@ -48,7 +48,7 @@ export class VolcEngineVideoAdapter implements VideoProviderAdapter {
   buildGenerateRequest(config: AIConfig, record: VideoGenerationRecord): ProviderRequest {
     const model = record.model || config.model || DEFAULT_MODEL
     if (!isSupportedSeedanceModel(model)) {
-      throw new Error(`仅支持 Seedance 2.0 / 2.5 系列模型（doubao-seedance-2-0-* / doubao-seedance-2-5-*），当前: ${model}`)
+      throw new Error(`Only Seedance 2.0 / 2.5 models are supported (doubao-seedance-2-0-* / doubao-seedance-2-5-*), got: ${model}`)
     }
     const is25 = isSeedance25Model(model)
 
@@ -58,13 +58,13 @@ export class VolcEngineVideoAdapter implements VideoProviderAdapter {
     const refAudios = parseUrlArray(record.referenceAudioUrls)
 
     if (refImages.length > REF_LIMITS.images || refVideos.length > REF_LIMITS.videos || refAudios.length > REF_LIMITS.audios) {
-      throw new Error(`参考素材超限：图片≤${REF_LIMITS.images}、视频≤${REF_LIMITS.videos}、音频≤${REF_LIMITS.audios}`)
+      throw new Error(`Too many references: images≤${REF_LIMITS.images}, videos≤${REF_LIMITS.videos}, audio≤${REF_LIMITS.audios}`)
     }
     if (refAudios.length > 0 && refImages.length + refVideos.length === 0) {
-      throw new Error('参考音频需要至少 1 个参考图片或视频')
+      throw new Error('Reference audio needs at least 1 reference image or video')
     }
     if (!prompt && !refImages.length && !refVideos.length && !refAudios.length) {
-      throw new Error('多模态参考模式需要至少一个参考素材或 prompt')
+      throw new Error('Multimodal reference mode needs at least one reference asset or a prompt')
     }
 
     const content: any[] = []

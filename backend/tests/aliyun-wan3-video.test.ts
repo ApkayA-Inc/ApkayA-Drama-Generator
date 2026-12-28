@@ -115,5 +115,5 @@ test('HappyWan and HappyWan Prime support up to 45s duration and 21:9 ratio on D
   assert.throws(() => adapter.buildGenerateRequest(
     { ...config, model: 'wan3.0-video' },
     { id: 5, model: 'wan3.0-video', prompt: 'test', duration: 45 },
-  ), /2~30/)
+  ), /from 2 to 30/)
 })

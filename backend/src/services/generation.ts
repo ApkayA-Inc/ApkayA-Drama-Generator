@@ -112,7 +112,7 @@ export async function generateImage(params: GenerateImageParams): Promise<number
   const config = params.configId
     ? (await getConfigById(params.configId)) ?? await getActiveConfig('image')
     : await getActiveConfig('image')
-  if (!config) throw new Error('未配置图片模型，请先到「设置」页添加并启用 AI 服务')
+  if (!config) throw new Error('No image model configured. Add and enable an AI service in Settings first')
 
   const id = await createTask('image', config, {
     storyboardId: params.storyboardId,
@@ -149,20 +149,20 @@ export async function generateImage(params: GenerateImageParams): Promise<number
 
 export async function generateVideo(params: GenerateVideoParams): Promise<number> {
   const storyboardId = params.storyboardId
-  if (storyboardId && videoSubmissions.has(storyboardId)) throw new Error('该分镜正在提交任务，请勿重复点击')
+  if (storyboardId && videoSubmissions.has(storyboardId)) throw new Error('This shot is already being submitted. Do not click again')
   if (storyboardId) videoSubmissions.add(storyboardId)
   try {
     if (storyboardId) {
       const [latest] = await db.select().from(schema.sysTask).where(and(eq(schema.sysTask.type, 'video'), eq(schema.sysTask.storyboardId, storyboardId)))
         .orderBy(desc(schema.sysTask.id)).limit(1)
-      if (latest?.status === 'processing') throw new Error('该分镜已有运行中的任务，请等待结果')
-      if (latest?.status === 'failed' && params.forceNew !== true) throw new Error('请先恢复原任务；重新生成需确认可能再次计费')
+      if (latest?.status === 'processing') throw new Error('This shot already has a running task. Wait for its result')
+      if (latest?.status === 'failed' && params.forceNew !== true) throw new Error('Resume the original task first. Regenerating requires confirming you may be billed again')
     }
     // 指定配置（集锁定）可能已停用/删除/厂商收敛，失效时回退到当前启用配置
     const config = params.configId
       ? (await getConfigById(params.configId)) ?? await getActiveConfig('video')
       : await getActiveConfig('video')
-    if (!config) throw new Error('未配置视频模型，请先到「设置」页添加并启用 AI 服务')
+    if (!config) throw new Error('No video model configured. Add and enable an AI service in Settings first')
 
     params.referenceAudioUrls = await prepareReferenceAudio(params.referenceAudioUrls, config.provider)
 
@@ -766,7 +766,7 @@ async function recoveryConfig(record: SysTaskRecord): Promise<AIConfig> {
   if (record.configId) {
     const config = await getConfigById(record.configId)
     if (config && config.provider === record.provider && config.baseUrl === record.configBaseUrl) return config
-    throw new Error('原视频服务配置已删除、停用或地址变更，请恢复原配置')
+    throw new Error('The original video service config was deleted, disabled or its URL changed. Restore it')
   }
   // 旧任务只在同厂商唯一配置时恢复，绝不任意换服务商查询。
   const rows = (await db.select().from(schema.aiServiceConfigs)).filter(c => c.isActive && c.serviceType === 'video' && c.provider === record.provider)
@@ -774,15 +774,15 @@ async function recoveryConfig(record: SysTaskRecord): Promise<AIConfig> {
     const config = await getConfigById(rows[0].id)
     if (config) return config
   }
-  throw new Error('历史任务无法确定原服务配置，请先核对配置')
+  throw new Error('Cannot determine the original service config for this old task. Check your configuration first')
 }
 
 export async function recoverVideoTask(id: number): Promise<void> {
   const [record] = await db.select().from(schema.sysTask).where(eq(schema.sysTask.id, id))
-  if (!record || record.type !== 'video') throw new Error('视频任务不存在')
+  if (!record || record.type !== 'video') throw new Error('Video task not found')
   if (activeTasks.has(id) || record.status === 'completed') return
-  if (!record.resultUrl && !record.taskId) throw new Error('未保存上游任务编号，请先核对上游记录，勿重复生成')
-  if (record.errorCode === 'generation_failed') throw new Error('上游已确认生成失败，无法恢复原任务')
+  if (!record.resultUrl && !record.taskId) throw new Error('No upstream task ID was saved. Check the provider records first and do not generate again')
+  if (record.errorCode === 'generation_failed') throw new Error('The provider confirmed generation failed, so the original task cannot be resumed')
   // 在任何异步配置读取前获取锁，重复点击不会启动多个下载。
   activeTasks.add(id)
   try {

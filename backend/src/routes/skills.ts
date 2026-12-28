@@ -90,9 +90,9 @@ app.get('/', async (c) => {
 // lang 非 zh 时读语言变体；变体缺失回退基础版内容并标记 is_default=true（前端提示「跟随中文」）
 app.get('/*', async (c) => {
   const id = extractRouteSkillId(c.req.path)
-  if (!id) return badRequest(c, 'Skill 路径无效')
+  if (!id) return badRequest(c, 'Invalid skill path')
   const lang = normalizeLang(c.req.query('lang'))
-  if (!await fsm().exists(skillFile(id))) return badRequest(c, '技能不存在')
+  if (!await fsm().exists(skillFile(id))) return badRequest(c, 'Skill not found')
   const variantExists = lang !== 'zh' && await fsm().exists(skillFile(id, lang))
   const content = await fsm().readFile(skillFile(id, variantExists ? lang : undefined), { encoding: 'utf-8' })
   return success(c, { id, lang, content, is_default: lang !== 'zh' && !variantExists })
@@ -101,11 +101,11 @@ app.get('/*', async (c) => {
 // PUT /skills/:id?lang= — Update skill content（lang 非 zh 写语言变体；基础版变更需刷新并校验，防改坏 frontmatter 导致技能隐身）
 app.put('/*', async (c) => {
   const id = extractRouteSkillId(c.req.path)
-  if (!id) return badRequest(c, 'Skill 路径无效')
+  if (!id) return badRequest(c, 'Invalid skill path')
   const body = await c.req.json()
-  if (typeof body?.content !== 'string') return badRequest(c, 'Skill 内容不能为空')
+  if (typeof body?.content !== 'string') return badRequest(c, 'Skill content cannot be empty')
   const lang = normalizeLang(c.req.query('lang') ?? body.lang)
-  if (!await fsm().exists(skillFile(id))) return badRequest(c, '技能不存在')
+  if (!await fsm().exists(skillFile(id))) return badRequest(c, 'Skill not found')
 
   const targetFile = skillFile(id, lang)
   const prevContent = lang === 'zh' ? String(await fsm().readFile(targetFile, { encoding: 'utf-8' })) : null
@@ -121,7 +121,7 @@ app.put('/*', async (c) => {
         await fsm().writeFile(targetFile, prevContent, { recursive: true })
         await refreshSkillWorkspaces()
       }
-      return badRequest(c, '保存失败：请保留与目录名一致的 name 及非空 description')
+      return badRequest(c, 'Save failed: keep a name matching the folder name and a non-empty description')
     }
   }
   return success(c)
@@ -134,11 +134,11 @@ app.post('/', async (c) => {
   const rawDisplayName = String(body?.name || '').trim()
   const rawDescription = String(body?.description || '').trim()
 
-  if (!rawId) return badRequest(c, 'Skill 目录名必填')
+  if (!rawId) return badRequest(c, 'Skill folder name is required')
   // Mastra 技能规范：frontmatter name 必须与末级目录名一致，且每段只允许小写字母/数字/单连字符（1~64 字符）
   const id = parseSkillId(rawId)
   if (!id) {
-    return badRequest(c, 'Skill 目录名仅支持小写字母、数字和连字符（不能以 - 开头/结尾或包含 --）')
+    return badRequest(c, 'Skill folder names may only use lowercase letters, digits and hyphens (no leading/trailing - and no --)')
   }
   const segments = id.split('/')
 
@@ -148,7 +148,7 @@ app.post('/', async (c) => {
   if (await fsm().exists(targetFile)) {
     const existingMetas = await skillsManagerWorkspace.skills?.list() || []
     const isLoaded = existingMetas.some(m => normalizeMetaId(m.path) === id)
-    if (isLoaded) return badRequest(c, '技能已存在')
+    if (isLoaded) return badRequest(c, 'Skill already exists')
     overwriteGhost = true
   }
 
@@ -179,7 +179,7 @@ ${rawDescription || '在这里编写 Skill 规范内容。'}
       else await fsm().rmdir(`skills/${id}`, { recursive: true })
     } catch { /* ignore */ }
     await refreshSkillWorkspaces()
-    return badRequest(c, 'Skill 元数据校验未通过，请检查目录名与描述后重试')
+    return badRequest(c, 'Skill metadata validation failed. Check the folder name and description, then retry')
   }
 
   return success(c, { id, name: heading, description: safeDescription })
@@ -188,8 +188,8 @@ ${rawDescription || '在这里编写 Skill 规范内容。'}
 // DELETE /skills/:id — Delete skill（若目录下含子技能，仅删当前技能的 SKILL*.md，防止误删子技能）
 app.delete('/*', async (c) => {
   const id = extractRouteSkillId(c.req.path)
-  if (!id) return badRequest(c, 'Skill 路径无效')
-  if (!await fsm().exists(`skills/${id}`)) return badRequest(c, '技能不存在')
+  if (!id) return badRequest(c, 'Invalid skill path')
+  if (!await fsm().exists(`skills/${id}`)) return badRequest(c, 'Skill not found')
 
   const metas = await skillsManagerWorkspace.skills?.list() || []
   const hasChildSkills = metas.some(m => normalizeMetaId(m.path).startsWith(`${id}/`))

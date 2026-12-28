@@ -141,7 +141,7 @@ app.get('/stats', async (c) => {
 app.get('/:id', async (c) => {
   const id = Number(c.req.param('id'))
   const [drama] = await db.select().from(schema.dramas).where(eq(schema.dramas.id, id))
-  if (!drama) return notFound(c, '剧本不存在')
+  if (!drama) return notFound(c, 'Script not found')
 
   const eps = await db.select().from(schema.episodes)
     .where(and(eq(schema.episodes.dramaId, id), isNull(schema.episodes.deletedAt)))

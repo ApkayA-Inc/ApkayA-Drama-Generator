@@ -180,10 +180,10 @@ app.post('/', async (c) => {
 
   // 验证必填字段
   if (!body.service_type || !body.provider) {
-    return badRequest(c, '需要 service_type 与 provider')
+    return badRequest(c, 'service_type and provider are required')
   }
   if (!isOfficialProvider(body.service_type, body.provider)) {
-    return badRequest(c, '不支持的 service_type/provider')
+    return badRequest(c, 'Unsupported service_type/provider')
   }
 
   let temperature: number | null = null
@@ -191,7 +191,7 @@ app.post('/', async (c) => {
     try {
       temperature = normalizeTemperature(body.temperature)
     } catch {
-      return badRequest(c, 'temperature 须为 0 到 2 之间的数字')
+      return badRequest(c, 'temperature must be a number from 0 to 2')
     }
   }
 
@@ -228,10 +228,10 @@ app.post('/', async (c) => {
 app.post('/test', async (c) => {
   const body = await c.req.json()
   if (!body.service_type || !body.provider || !body.base_url) {
-    return badRequest(c, '需要 service_type、provider 与 base_url')
+    return badRequest(c, 'service_type, provider and base_url are required')
   }
   if (!isOfficialProvider(body.service_type, body.provider)) {
-    return badRequest(c, '不支持的 service_type/provider')
+    return badRequest(c, 'Unsupported service_type/provider')
   }
 
   // 编辑态未重填明文 api_key 时，允许按配置 id 读取库内密钥探测
@@ -306,7 +306,7 @@ app.post('/test', async (c) => {
       reachable: false,
       method: probe.method,
       url: probeUrl,
-      message: error.message || '请求失败',
+      message: error.message || 'Request failed',
       response_preview: '',
     })
   }
@@ -337,7 +337,7 @@ app.put('/:id', async (c) => {
   const serviceType = 'service_type' in body ? body.service_type : existing.serviceType
   const provider = 'provider' in body ? body.provider : existing.provider
   if (!isOfficialProvider(serviceType, provider)) {
-    return badRequest(c, '不支持的 service_type/provider')
+    return badRequest(c, 'Unsupported service_type/provider')
   }
 
   const updates: Record<string, any> = { updatedAt: now() }
@@ -360,7 +360,7 @@ app.put('/:id', async (c) => {
     try {
       temperature = normalizeTemperature(body.temperature)
     } catch {
-      return badRequest(c, 'temperature 须为 0 到 2 之间的数字')
+      return badRequest(c, 'temperature must be a number from 0 to 2')
     }
     // 与已有 settings 合并，清空的 temperature 从 JSON 中移除
     let settings: Record<string, any> = {}
