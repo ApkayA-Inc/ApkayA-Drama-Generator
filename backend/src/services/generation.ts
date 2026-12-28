@@ -823,10 +823,10 @@ export async function resumeInterruptedTasks() {
       if (cfg) {
         enqueueGenerationTask(task.id, task.type as TaskType, cfg, () => processTask(task.id, cfg))
       } else {
-        await failTask(task.id, '服务重启且原服务配置已停用，排队任务已取消', 'interrupted')
+        await failTask(task.id, 'Service restarted and the original config is disabled; the queued task was cancelled', 'interrupted')
       }
     } else {
-      await failTask(task.id, task.type === 'video' ? '服务中断，提交结果待确认，请先核对上游记录' : '服务重启，生成任务中断，请重试',
+      await failTask(task.id, task.type === 'video' ? 'Service interrupted and submission is unconfirmed. Check the provider records first' : 'Service restarted and generation was interrupted. Please retry',
         task.type === 'video' ? 'submission_unknown' : 'interrupted')
     }
   }
@@ -922,10 +922,10 @@ async function resolvePublicMediaUrl(value: string | null | undefined, kind: 'vi
     if (isMediaRelayReady()) {
       return uploadLocalMediaToRelay(raw)
     }
-    const label = kind === 'video' ? '视频' : kind === 'audio' ? '音频' : '文件'
+    const label = kind === 'video' ? 'video' : kind === 'audio' ? 'audio' : 'file'
     throw new Error(
-      `参考${label}为本地路径 ${raw}，但当前未配置 PUBLIC_BASE_URL 且未启用云存储临时中转，上游视频生成 API 无法访问内网地址。` +
-      `请前往「设置 → 存储位置」配置云存储中转（R2/OSS/COS/S3），或在服务器 .env 配置 PUBLIC_BASE_URL。`,
+      `Reference ${label} is a local path (${raw}), but PUBLIC_BASE_URL is not set and the cloud relay is off, so the provider cannot reach it. ` +
+      `Configure a cloud relay (R2/OSS/COS/S3) under Settings > Storage, or set PUBLIC_BASE_URL in the server .env.`,
     )
   }
   return raw

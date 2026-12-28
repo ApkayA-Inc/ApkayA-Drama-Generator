@@ -3071,9 +3071,9 @@ async function refresh() {
 
 function saveRaw() { episodeAPI.update(epId.value, { content: localRaw.value }); episode.value.content = localRaw.value }
 function saveScr() { episodeAPI.update(epId.value, { script_content: localScript.value }); episode.value.script_content = localScript.value }
-// 发给 Agent 的 message 是功能性提示词而非 UI 文案：产出语言由后端全局「内容语言」指令控制，
-// 这里保持中文不随界面语言变化
-function doRewrite() { saveRaw(); runAgent('script_rewriter', '请读取剧本并改写为格式化剧本，然后保存', dramaId, epId.value, refresh, chatModelOverride(), chatConfigId()) }
+// Agent messages follow the UI language (the same switch sets the AI content language)
+const zhUI = () => locale.value.startsWith('zh')
+function doRewrite() { saveRaw(); runAgent('script_rewriter', zhUI() ? '请读取剧本并改写为格式化剧本，然后保存' : 'Read the script, rewrite it as a formatted screenplay, then save it', dramaId, epId.value, refresh, chatModelOverride(), chatConfigId()) }
 function skipRewrite() {
   const raw = (localRaw.value || rawContent.value || '').trim()
   if (!raw) {
@@ -3234,7 +3234,7 @@ function doBreakdown() {
   const propList = propItems.value.length
     ? propItems.value.map(p => `${p.name}(ID:${p.id})`).join('、')
     : '（当前集还没有道具）'
-  runAgent('storyboard_breaker', `请基于当前集剧本拆分分镜，并为每个分镜段落同时生成 video_prompt（视频生成提示词）。
+  runAgent('storyboard_breaker', zhUI() ? `请基于当前集剧本拆分分镜，并为每个分镜段落同时生成 video_prompt（视频生成提示词）。
 本次视频模型：${effectiveVideoModelLabel.value}，请按该模型的特性与时长限制生成 video_prompt。
 
 当前集已有角色：${charList}
@@ -3245,7 +3245,18 @@ function doBreakdown() {
 - 每个镜头必须根据剧本内容，从上述当前集已有角色中选出出场的角色绑定 character_ids（ID 必须来自上述列表；有角色出场就必须绑定，不要遗漏）
 - 每个镜头尽量匹配上述已有场景填写 scene_id（ID 必须来自上述列表），不要凭空创造新场景
 - 每个镜头出现关键道具（被使用、交接、特写或在画面中明显可见）时，从上述当前集已有道具中绑定 prop_ids（ID 必须来自上述列表）；没有道具出现可传空数组
-- 只有纯环境空镜头才可以不绑定角色`, dramaId, epId.value, onBreakdownDone, chatModelOverride(), chatConfigId(), () => refresh())
+- 只有纯环境空镜头才可以不绑定角色` : `Split the current episode script into storyboard shots and generate a video_prompt for each shot segment.
+Video model for this run: ${effectiveVideoModelLabel.value}. Follow its characteristics and duration limits when writing video_prompt.
+
+Existing characters in this episode: ${chars.value.length ? charList : '(none yet)'}
+Existing scenes in this episode: ${scenes.value.length ? sceneList : '(none yet)'}
+Existing props in this episode: ${propItems.value.length ? propList : '(none yet)'}
+
+Binding rules:
+- For every shot, bind character_ids for the characters who appear, chosen from the list above (IDs must come from that list; never omit a character who appears)
+- Match each shot to an existing scene where possible and set scene_id (from that list); do not invent new scenes
+- When a key prop appears (used, handed over, shown in close-up or clearly visible), bind prop_ids from the list above; pass an empty array if none
+- Only pure environment shots may have no characters bound`, dramaId, epId.value, onBreakdownDone, chatModelOverride(), chatConfigId(), () => refresh())
 }
 
 /** 拆分完成后刷新并自动补齐缺失的视频提示词（兜住 Agent 漏写/截断） */
@@ -3266,11 +3277,15 @@ async function genVideoPrompt(sb) {
   videoPromptGeneratingIds.value.push(sb.id)
   try {
     await api.post(`/agent/prompt_generator/chat`, {
-      message: `请为分镜 #${idx}(ID:${sb.id})生成视频提示词(video_prompt)。视频模型:${label},请根据该模型的特性和时长限制生成。
+      message: zhUI() ? `请为分镜 #${idx}(ID:${sb.id})生成视频提示词(video_prompt)。视频模型:${label},请根据该模型的特性和时长限制生成。
 
 该分镜信息:时长 ${sb.duration || 10}s;场景:${getSceneName(sb) || '未绑定'};角色:${charNames};道具:${propNames}。
 
-请先调用 read_storyboard_context({ storyboard_id: ${sb.id} }) 仅读取该分镜的画面描述(含【镜头N】子镜头与台词/旁白)、氛围及时长,据此生成 video_prompt(按 3 秒分段换行、用 @角色名/@场景名/@道具名 引用参考素材；段落内允许多镜头切镜,但不跨场景,切镜点对齐 description 的【镜头N】结构),然后调用 update_storyboard 保存到分镜 ID:${sb.id}。只更新 video_prompt 字段,不要改动其他字段,不要重新拆分整集。`,
+请先调用 read_storyboard_context({ storyboard_id: ${sb.id} }) 仅读取该分镜的画面描述(含【镜头N】子镜头与台词/旁白)、氛围及时长,据此生成 video_prompt(按 3 秒分段换行、用 @角色名/@场景名/@道具名 引用参考素材；段落内允许多镜头切镜,但不跨场景,切镜点对齐 description 的【镜头N】结构),然后调用 update_storyboard 保存到分镜 ID:${sb.id}。只更新 video_prompt 字段,不要改动其他字段,不要重新拆分整集。` : `Generate the video prompt (video_prompt) for shot #${idx} (ID:${sb.id}). Video model: ${cfg ? label : 'default'}. Follow its characteristics and duration limits.
+
+Shot info: duration ${sb.duration || 10}s; scene: ${getSceneName(sb) || 'not bound'}; characters: ${getStoryboardCharacters(sb).map(c => c.name).join(', ') || 'none'}; props: ${getStoryboardProps(sb).map(p => p.name).join(', ') || 'none'}.
+
+First call read_storyboard_context({ storyboard_id: ${sb.id} }) to read only this shot's description (including its sub-shot markers and dialogue/narration), atmosphere and duration. Write video_prompt from it (one line per 3-second segment, referencing assets as @CharacterName/@SceneName/@PropName; a segment may cut between shots but must not change scene, and cuts must follow the sub-shot structure of the description). Then call update_storyboard to save it to shot ID:${sb.id}. Update only the video_prompt field and do not re-split the episode.`,
       drama_id: dramaId,
       episode_id: epId.value,
       model: chatModelOverride() || undefined,

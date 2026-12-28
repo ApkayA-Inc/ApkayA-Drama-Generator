@@ -10,6 +10,7 @@ import { eq } from 'drizzle-orm'
 import { db, schema } from '../db/index.js'
 import { mastra } from '../mastra/index.js'
 import { buildAgentRequestContext } from '../agents/context.js'
+import { getContentLanguage } from './app-settings.js'
 import { logTaskError, logTaskProgress } from '../utils/task-logger.js'
 
 type CharacterRow = typeof schema.characters.$inferSelect
@@ -32,13 +33,15 @@ async function runPromptAgent(episodeId: number, dramaId: number, message: strin
   await agent.generate([{ role: 'user', content: message }], { maxSteps: 12, requestContext, modelSettings: { maxRetries: 0 } } as any)
 }
 
+const pick = (zh: string, en: string) => (getContentLanguage() === 'zh' ? zh : en)
+
 /** 确保角色拥有三视图最终提示词，返回最终提示词（失败返回 ''）；force 时忽略已有提示词强制重新生成 */
 export async function ensureCharacterFinalPrompt(char: CharacterRow, episodeId: number, force = false, opts?: PromptAgentOptions): Promise<string> {
   if (char.finalPrompt && !force) return char.finalPrompt
   try {
     logTaskProgress('FinalPrompt', 'character-generate', { characterId: char.id, episodeId })
     await runPromptAgent(episodeId, char.dramaId,
-      `为角色「${char.name}」(character_id=${char.id}) 生成三视图最终提示词，并调用 save_character_final_prompt 保存。`, opts)
+      pick(`为角色「${char.name}」(character_id=${char.id}) 生成三视图最终提示词，并调用 save_character_final_prompt 保存。`, `Create the three-view turnaround final prompt for character "${char.name}" (character_id=${char.id}) and save it with save_character_final_prompt.`), opts)
     const [fresh] = await db.select().from(schema.characters).where(eq(schema.characters.id, char.id))
     return fresh?.finalPrompt || ''
   } catch (err: any) {
@@ -61,7 +64,7 @@ export async function ensureCharacterStylingFinalPrompt(
     await runPromptAgent(
       episodeId,
       char.dramaId,
-      `为角色「${char.name}」(character_id=${char.id}) 的造型卡「${stylingCard.name}」(styling_id=${stylingCard.id}) 生成三视图最终提示词。注意：五官、年龄感与体态必须严格保持该角色的固定样貌（appearance）不变，发型、服装、妆面与配饰全部采用该造型卡的妆造（styling），完成后调用 save_character_styling_final_prompt(styling_id=${stylingCard.id}, prompt=...) 保存。`,
+      pick(`为角色「${char.name}」(character_id=${char.id}) 的造型卡「${stylingCard.name}」(styling_id=${stylingCard.id}) 生成三视图最终提示词。注意：五官、年龄感与体态必须严格保持该角色的固定样貌（appearance）不变，发型、服装、妆面与配饰全部采用该造型卡的妆造（styling），完成后调用 save_character_styling_final_prompt(styling_id=${stylingCard.id}, prompt=...) 保存。`, `Create the three-view turnaround final prompt for styling card "${stylingCard.name}" (styling_id=${stylingCard.id}) of character "${char.name}" (character_id=${char.id}). Keep face, apparent age and build exactly as in the character appearance; take hair, clothing, makeup and accessories from the styling card. Then save with save_character_styling_final_prompt(styling_id=${stylingCard.id}, prompt=...).`),
       opts,
     )
     const [fresh] = await db.select().from(schema.characterStylings).where(eq(schema.characterStylings.id, stylingCard.id))
@@ -78,7 +81,7 @@ export async function ensureSceneFinalPrompt(scene: SceneRow, episodeId: number,
   try {
     logTaskProgress('FinalPrompt', 'scene-generate', { sceneId: scene.id, episodeId })
     await runPromptAgent(episodeId, scene.dramaId,
-      `为场景「${scene.location}」(scene_id=${scene.id}) 生成固定视角（前景/中景/后景）最终提示词，并调用 save_scene_final_prompt 保存。注意：这是无人物空镜——场景图中不能出现任何的人（含背影、剪影、倒影、照片里的人），即使场景描述提到人物活动也必须剔除，只保留场景本身。`, opts)
+      pick(`为场景「${scene.location}」(scene_id=${scene.id}) 生成固定视角（前景/中景/后景）最终提示词，并调用 save_scene_final_prompt 保存。注意：这是无人物空镜——场景图中不能出现任何的人（含背影、剪影、倒影、照片里的人），即使场景描述提到人物活动也必须剔除，只保留场景本身。`, `Create the fixed-viewpoint (foreground/midground/background) final prompt for scene "${scene.location}" (scene_id=${scene.id}) and save it with save_scene_final_prompt. This is an empty shot: no people at all (including backs, silhouettes, reflections or people in photos), even if the scene description mentions human activity.`), opts)
     const [fresh] = await db.select().from(schema.scenes).where(eq(schema.scenes.id, scene.id))
     return fresh?.finalPrompt || ''
   } catch (err: any) {
@@ -93,7 +96,7 @@ export async function ensurePropFinalPrompt(prop: PropRow, episodeId: number, fo
   try {
     logTaskProgress('FinalPrompt', 'prop-generate', { propId: prop.id, episodeId })
     await runPromptAgent(episodeId, prop.dramaId,
-      `为道具「${prop.name}」(prop_id=${prop.id}) 生成白底单品最终提示词，并调用 save_prop_final_prompt 保存。`, opts)
+      pick(`为道具「${prop.name}」(prop_id=${prop.id}) 生成白底单品最终提示词，并调用 save_prop_final_prompt 保存。`, `Create the white-background product-shot final prompt for prop "${prop.name}" (prop_id=${prop.id}) and save it with save_prop_final_prompt.`), opts)
     const [fresh] = await db.select().from(schema.props).where(eq(schema.props.id, prop.id))
     return fresh?.finalPrompt || ''
   } catch (err: any) {

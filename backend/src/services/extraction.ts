@@ -6,6 +6,7 @@
 import { mastra } from '../mastra/index.js'
 import { buildAgentRequestContext } from '../agents/context.js'
 import { loadBasePromptFile } from '../agents/prompts.js'
+import { getContentLanguage } from './app-settings.js'
 import { getConfigById, getTextConfig } from './ai.js'
 import { calculateFiremuxTextCost, isFiremuxBaseUrl, type FiremuxCostResult } from './firemux-pricing.js'
 import { logTaskError, logTaskProgress, logTaskStart, logTaskSuccess } from '../utils/task-logger.js'
@@ -31,6 +32,12 @@ const EXTRACT_MESSAGES: Record<ExtractTarget, string> = {
   props: '请从本集剧本中提取关键道具——必须同时满足：① 直接推动剧情（出现/交接/损坏/发现会引发情节转折，如凶器、信物、关键文件、定情礼物、证据）；② 值得单独生成白底单品图（分镜会给它特写或反复出现）。判定三问任一答"否"即放弃：删掉它剧情依然成立吗？它只是随手使用的日常物品（手机、筷子、水杯）吗？它是场景陈设（桌椅、灯具）吗？宁可少提不要多提，一集通常 0-3 个，超过 3 个只保留最重要的 3 个，没有就一个都不提取（save_dedup_props 传空数组）。description 只记录物品外貌。先用 read_existing_props 读取已有道具去重，再用 save_dedup_props 保存。本次只提取道具，不要提取角色和场景。',
 }
 
+const EXTRACT_MESSAGES_EN: Record<ExtractTarget, string> = {
+  characters: 'Extract all characters from this episode script (appearance should reflect personality and include styling). First call read_existing_characters to read the project characters (with their default styling and existing stylings cards). Reuse a character with the same or a near-identical name (bracketed role or alias) instead of creating a duplicate. If a character appears in a clearly different outfit or state from the default (evening dress, battle damage, hospital gown, pajamas, period costume, etc.), do not overwrite the default styling; add it to that character\'s stylings array (each item has name and styling). Then save with save_dedup_characters. Extract characters only, not scenes or props.',
+  scenes: 'Extract all scenes from this episode script (location, time, lighting, etc.). First call read_existing_scenes to deduplicate, then save with save_dedup_scenes. Extract scenes only, not characters or props.',
+  props: 'Extract key props from this episode script. A prop must both (1) drive the plot (its appearance, handover, damage or discovery causes a turn, e.g. weapon, keepsake, key document, love token, evidence) and (2) be worth its own white-background product image (shown in close-up or repeatedly). Drop it if the story works without it, if it is an everyday item (phone, chopsticks, cup), or if it is set dressing (furniture, lamps). Prefer fewer: usually 0-3 per episode, keep only the 3 most important, and pass an empty array to save_dedup_props if there are none. description records only how the item looks. First call read_existing_props to deduplicate, then save with save_dedup_props. Extract props only, not characters or scenes.',
+}
+
 /** 启动异步提取任务（立即返回）；同集同类型已在运行时返回 false；可指定文本模型覆盖 */
 export function startExtraction(episodeId: number, dramaId: number, target: ExtractTarget, opts: { model?: string; configId?: number } = {}): boolean {
   const key = keyOf(episodeId, target)
@@ -49,7 +56,7 @@ export function startExtraction(episodeId: number, dramaId: number, target: Extr
       modelOverride: opts.model || undefined,
       textConfigId: opts.configId || undefined,
     })
-    const result = await agent.generate([{ role: 'user', content: EXTRACT_MESSAGES[target] }], {
+    const result = await agent.generate([{ role: 'user', content: (getContentLanguage() === 'zh' ? EXTRACT_MESSAGES : EXTRACT_MESSAGES_EN)[target] }], {
       maxSteps: 20,
       requestContext,
       modelSettings: { maxRetries: 0 },
