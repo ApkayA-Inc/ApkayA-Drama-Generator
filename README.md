@@ -1,3 +1,7 @@
+# ApkayA Drama Generator
+
+> A modified version of [Huobao Drama](https://github.com/chatfire-AI/huobao-drama) by chatfire-AI, licensed under [CC BY-NC-SA 4.0](LICENSE). Changes: English translation and English defaults. Non-commercial use only.
+
 # 🎬 Huobao Drama - AI Short Drama Generation Platform
 
 <div align="center">
